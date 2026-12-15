@@ -1,13 +1,11 @@
-import PhotosUI
 import SwiftData
 import SwiftUI
-import UIKit
 
 struct AddExpenseSheet: View {
     enum EntryMode: String, CaseIterable, Identifiable {
         case pasteMessage = "Paste SMS"
-        case scanReceipt = "Scan Receipt"
         case manual = "Manual"
+        case blockMoney = "Block"
 
         var id: String { rawValue }
     }
@@ -16,6 +14,7 @@ struct AddExpenseSheet: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(sort: \ExpenseCategory.sortOrder) private var categories: [ExpenseCategory]
+    @Query(sort: \AccountAlias.displayName) private var accountAliases: [AccountAlias]
 
     @State private var mode: EntryMode
 
@@ -24,27 +23,6 @@ struct AddExpenseSheet: View {
     @State private var smsSender = ""
     @State private var isAnalyzing = false
     @State private var ingestionReport: IngestionOutcomeReport?
-
-    // Scan Receipt (OCR) fields
-    @State private var selectedPhotoItem: PhotosPickerItem?
-    @State private var selectedReceiptImage: UIImage?
-    @State private var showingCameraPicker = false
-    @State private var isScanningReceipt = false
-    @State private var ocrErrorMessage: String?
-    @State private var hasScannedDraft = false
-    @State private var ocrRawText = ""
-    @State private var ocrConfidence: ParseConfidence = .medium
-    @State private var ocrConfidenceReason = ""
-    @State private var ocrAmountText = ""
-    @State private var ocrMerchant = ""
-    @State private var ocrRawMerchant = ""
-    @State private var ocrUpiVpa = ""
-    @State private var ocrCategoryName = ExpenseCategory.defaultSeeds.first?.name ?? ExpenseCategory.fallbackCategoryName
-    @State private var ocrTransactionKind: TransactionKind = .expense
-    @State private var ocrPaymentMethod: PaymentMethod = .upi
-    @State private var ocrAccountHint = ""
-    @State private var ocrDate = Date()
-    @State private var ocrNotes = ""
 
     // Manual fields
     @State private var amountText = ""
@@ -55,6 +33,15 @@ struct AddExpenseSheet: View {
     @State private var accountHint = ""
     @State private var date = Date()
     @State private var notes = ""
+
+    // Block money fields
+    @State private var blockTitle = ""
+    @State private var blockAmountText = ""
+    @State private var selectedPresetAccount = ""
+    @State private var blockAccountHint = ""
+    @State private var blockMandateRef = ""
+    @State private var blockDate = Date()
+    @State private var blockNotes = ""
 
     init(initialMode: EntryMode = .pasteMessage) {
         _mode = State(initialValue: initialMode)
@@ -76,13 +63,13 @@ struct AddExpenseSheet: View {
                 switch mode {
                 case .pasteMessage:
                     pasteMessageSection
-                case .scanReceipt:
-                    scanReceiptSection
                 case .manual:
                     manualEntrySection
+                case .blockMoney:
+                    blockMoneySection
                 }
             }
-            .navigationTitle("Add Expense")
+            .navigationTitle(mode == .blockMoney ? "Block Money" : "Add Expense")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -94,23 +81,12 @@ struct AddExpenseSheet: View {
                         Button("Save") { saveManualExpense() }
                             .disabled(!canSaveManual)
                     }
-                } else if mode == .scanReceipt && hasScannedDraft {
+                } else if mode == .blockMoney {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") { saveScannedExpense() }
-                            .disabled(!canSaveScanned)
+                        Button("Save") { saveManualBlock() }
+                            .disabled(!canSaveBlock)
                     }
                 }
-            }
-            .onChange(of: selectedPhotoItem) { _, newItem in
-                guard let newItem else { return }
-                Task { await loadAndScanPhotoItem(newItem) }
-            }
-            .sheet(isPresented: $showingCameraPicker) {
-                ReceiptCameraPicker { image in
-                    selectedReceiptImage = image
-                    Task { await scanReceiptImage(image) }
-                }
-                .ignoresSafeArea()
             }
         }
     }
@@ -170,133 +146,14 @@ struct AddExpenseSheet: View {
                 }
                 .padding(.vertical, 4)
 
-                if report.outcome == .loggedApproved || report.outcome == .queuedForApproval {
+                if report.outcome == .loggedApproved
+                    || report.outcome == .queuedForApproval
+                    || report.outcome == .moneyBlocked
+                    || report.outcome == .moneyUnblocked
+                    || report.outcome == .moneyBlockDeducted {
                     Button("Done") { dismiss() }
                         .frame(maxWidth: .infinity)
                 }
-            }
-        }
-    }
-
-    // MARK: - Scan Receipt (OCR) Section
-
-    @ViewBuilder
-    private var scanReceiptSection: some View {
-        Section {
-            if let selectedReceiptImage {
-                HStack(spacing: 12) {
-                    Image(uiImage: selectedReceiptImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 68, height: 84)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
-                        )
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(isScanningReceipt ? "Reading Receipt On-Device..." : "Scanned with Apple Vision")
-                            .font(.subheadline.weight(.semibold))
-                        Text(isScanningReceipt ? "Recognizing text & parsing INR fields locally" : "Review & edit any field below before saving.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    if isScanningReceipt {
-                        ProgressView()
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-
-            PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                Label(
-                    selectedReceiptImage == nil ? "Choose Receipt or UPI Screenshot" : "Choose Different Photo",
-                    systemImage: "photo.on.rectangle.angled"
-                )
-            }
-
-            if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                Button {
-                    showingCameraPicker = true
-                } label: {
-                    Label("Take Photo with Camera", systemImage: "camera.viewfinder")
-                }
-            }
-        } header: {
-            Text("On-Device Receipt & Screenshot OCR")
-        } footer: {
-            Text("Uses Apple Vision text recognition and Apple Intelligence completely offline. No image ever leaves your iPhone.")
-        }
-
-        if let ocrErrorMessage {
-            Section {
-                Label(ocrErrorMessage, systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
-        }
-
-        if hasScannedDraft {
-            Section("Review Extracted Details") {
-                HStack {
-                    Text("₹")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    TextField("Amount in INR", text: $ocrAmountText)
-                        .keyboardType(.decimalPad)
-                        .font(.title3.weight(.semibold).monospacedDigit())
-                }
-
-                TextField("Merchant or Payee", text: $ocrMerchant)
-
-                Picker("Category", selection: $ocrCategoryName) {
-                    ForEach(categories) { category in
-                        Label(category.name, systemImage: category.sfSymbol)
-                            .tag(category.name)
-                    }
-                }
-
-                Picker("Type", selection: $ocrTransactionKind) {
-                    ForEach(TransactionKind.allCases) { kind in
-                        Text(kind.displayName).tag(kind)
-                    }
-                }
-
-                Picker("Payment Method", selection: $ocrPaymentMethod) {
-                    ForEach(PaymentMethod.allCases) { method in
-                        Text(method.displayName).tag(method)
-                    }
-                }
-
-                TextField("Card / Account (Optional, e.g. XX1359)", text: $ocrAccountHint)
-                DatePicker("Date", selection: $ocrDate)
-                TextField("Notes (Optional)", text: $ocrNotes, axis: .vertical)
-                    .lineLimit(2...4)
-            }
-
-            if !ocrRawText.isEmpty {
-                Section("Recognized Text") {
-                    Text(ocrRawText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
-            }
-
-            Section {
-                Button {
-                    saveScannedExpense()
-                } label: {
-                    Label("Save Scanned Expense", systemImage: "checkmark.circle.fill")
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(!canSaveScanned)
             }
         }
     }
@@ -344,6 +201,51 @@ struct AddExpenseSheet: View {
         }
     }
 
+    // MARK: - Block Money Section
+
+    @ViewBuilder
+    private var blockMoneySection: some View {
+        Section("Blocked Mandate / IPO Details") {
+            TextField("IPO or Mandate Name (e.g. Bajaj Housing IPO)", text: $blockTitle)
+
+            HStack {
+                Text("₹")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                TextField("Amount Blocked", text: $blockAmountText)
+                    .keyboardType(.decimalPad)
+                    .font(.title3.weight(.semibold).monospacedDigit())
+            }
+
+            DatePicker("Blocked Date", selection: $blockDate, displayedComponents: .date)
+        }
+
+        Section {
+            if !accountAliases.isEmpty {
+                Picker("Saved Account", selection: $selectedPresetAccount) {
+                    Text("Enter Manually Below").tag("")
+                    ForEach(accountAliases) { alias in
+                        Text("\(alias.displayName) (\(alias.accountKey))")
+                            .tag(alias.accountKey)
+                    }
+                }
+            }
+
+            TextField("Account Hint (e.g. XX4821)", text: $blockAccountHint)
+                .textInputAutocapitalization(.characters)
+        } header: {
+            Text("Account Where Funds Are Blocked")
+        } footer: {
+            Text("Blocked funds do not count as spend unless allotted and deducted later.")
+        }
+
+        Section("Optional Details") {
+            TextField("Mandate / UMN Reference", text: $blockMandateRef)
+            TextField("Notes", text: $blockNotes, axis: .vertical)
+                .lineLimit(2...4)
+        }
+    }
+
     // MARK: - Actions & Validation
 
     private var canSaveManual: Bool {
@@ -352,10 +254,16 @@ struct AddExpenseSheet: View {
         return !merchant.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    private var canSaveScanned: Bool {
-        let cleaned = ocrAmountText.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+    private var canSaveBlock: Bool {
+        let cleaned = blockAmountText.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard let value = Double(cleaned), value > 0 else { return false }
-        return !ocrMerchant.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return !blockTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var resolvedBlockAccountHint: String {
+        let manual = AccountKeyNormalizer.normalize(blockAccountHint)
+        if !manual.isEmpty { return manual }
+        return AccountKeyNormalizer.normalize(selectedPresetAccount)
     }
 
     private func analyzePastedMessage() async {
@@ -370,85 +278,6 @@ struct AddExpenseSheet: View {
         )
         ingestionReport = report
         isAnalyzing = false
-    }
-
-    private func loadAndScanPhotoItem(_ item: PhotosPickerItem) async {
-        ocrErrorMessage = nil
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self),
-                  let image = UIImage(data: data) else {
-                ocrErrorMessage = "Could not load selected image."
-                return
-            }
-            selectedReceiptImage = image
-            await scanReceiptImage(image)
-        } catch {
-            ocrErrorMessage = "Failed to load photo: \(error.localizedDescription)"
-        }
-    }
-
-    private func scanReceiptImage(_ image: UIImage) async {
-        isScanningReceipt = true
-        ocrErrorMessage = nil
-
-        do {
-            let draft = try await ReceiptOCRService.parseReceiptImage(image, in: modelContext)
-            ocrRawText = draft.recognizedText
-            ocrConfidence = (draft.amount ?? 0) > 0 ? .high : .low
-            ocrConfidenceReason = draft.usedAppleIntelligence
-                ? "Scanned locally with Apple Vision + Apple Intelligence"
-                : "Scanned locally with Apple Vision OCR"
-
-            if let parsedAmount = draft.amount, parsedAmount > 0 {
-                ocrAmountText = String(format: "%.2f", parsedAmount).replacingOccurrences(of: ".00", with: "")
-            } else {
-                ocrAmountText = ""
-                ocrErrorMessage = "Amount wasn't clearly recognized — please enter it below."
-            }
-
-            ocrMerchant = draft.merchant
-            ocrRawMerchant = draft.rawMerchant
-            ocrUpiVpa = draft.upiVpa
-            ocrCategoryName = draft.categoryName
-            ocrTransactionKind = draft.transactionKind
-            ocrPaymentMethod = draft.paymentMethod
-            ocrAccountHint = draft.accountHint
-            ocrDate = draft.date
-            ocrNotes = draft.notes
-            hasScannedDraft = true
-        } catch {
-            ocrErrorMessage = error.localizedDescription
-        }
-        isScanningReceipt = false
-    }
-
-    private func saveScannedExpense() {
-        let cleaned = ocrAmountText.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let amount = Double(cleaned), amount > 0 else { return }
-
-        let expense = Expense(
-            amount: amount,
-            merchant: ocrMerchant.trimmingCharacters(in: .whitespacesAndNewlines),
-            rawMerchant: ocrRawMerchant,
-            upiVpa: ocrUpiVpa,
-            date: ocrDate,
-            transactionKind: ocrTransactionKind,
-            paymentMethod: ocrPaymentMethod,
-            accountHint: AccountKeyNormalizer.normalize(ocrAccountHint),
-            categoryName: ocrCategoryName,
-            rawMessage: ocrRawText,
-            sender: "Receipt OCR",
-            confidence: ocrConfidence,
-            confidenceReason: ocrConfidenceReason,
-            approvalStatus: .approved,
-            source: .ocrScreenshot,
-            notes: ocrNotes.trimmingCharacters(in: .whitespacesAndNewlines)
-        )
-        modelContext.insert(expense)
-        MessageIngestionCoordinator.reconcileLinks(for: expense, in: modelContext)
-        try? modelContext.save()
-        WidgetSnapshotStore.refresh(from: modelContext)
-        dismiss()
     }
 
     private func saveManualExpense() {
@@ -476,11 +305,35 @@ struct AddExpenseSheet: View {
         dismiss()
     }
 
+    private func saveManualBlock() {
+        let cleaned = blockAmountText.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let amount = Double(cleaned), amount > 0 else { return }
+
+        let block = MoneyBlock(
+            title: blockTitle.trimmingCharacters(in: .whitespacesAndNewlines),
+            amount: amount,
+            accountHint: resolvedBlockAccountHint,
+            mandateReference: blockMandateRef.trimmingCharacters(in: .whitespacesAndNewlines),
+            status: .blocked,
+            blockedAt: blockDate,
+            source: .manual,
+            notes: blockNotes.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        modelContext.insert(block)
+        try? modelContext.save()
+        WidgetSnapshotStore.refresh(from: modelContext)
+        dismiss()
+    }
+
     private func outcomeIcon(_ outcome: AutomationOutcome) -> String {
         switch outcome {
         case .loggedApproved: return "checkmark.circle.fill"
         case .queuedForApproval: return "exclamationmark.triangle.fill"
+        case .moneyBlocked: return "lock.fill"
+        case .moneyUnblocked: return "lock.open.fill"
+        case .moneyBlockDeducted: return "checkmark.seal.fill"
         case .ignoredNonTransaction, .ignoredByRule: return "nosign"
+        case .selfTransferCancelled: return "arrow.left.arrow.right.circle.fill"
         case .skippedDuplicate: return "doc.on.doc.fill"
         }
     }
@@ -489,48 +342,13 @@ struct AddExpenseSheet: View {
         switch outcome {
         case .loggedApproved: return .green
         case .queuedForApproval: return .orange
+        case .moneyBlocked: return .indigo
+        case .moneyUnblocked: return .teal
+        case .moneyBlockDeducted: return .green
         case .ignoredNonTransaction, .ignoredByRule: return .secondary
+        case .selfTransferCancelled: return .purple
         case .skippedDuplicate: return .blue
         }
     }
 }
 
-private struct ReceiptCameraPicker: UIViewControllerRepresentable {
-    @Environment(\.dismiss) private var dismiss
-    let onImagePicked: (UIImage) -> Void
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(parent: self)
-    }
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .camera
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-
-    final class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
-        let parent: ReceiptCameraPicker
-
-        init(parent: ReceiptCameraPicker) {
-            self.parent = parent
-        }
-
-        func imagePickerController(
-            _ picker: UIImagePickerController,
-            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
-        ) {
-            if let image = info[.originalImage] as? UIImage {
-                parent.onImagePicked(image)
-            }
-            parent.dismiss()
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            parent.dismiss()
-        }
-    }
-}

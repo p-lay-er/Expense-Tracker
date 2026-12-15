@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: Expense-Tracker.xcodeproj
+  SCHEME: MyApp
+
+jobs:
+  build-and-test:
+    name: Build & Unit Tests
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Xcode and Simulator runtimes
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Select iOS Simulator destination
+        id: destination
+        run: |
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+
+          data = json.load(sys.stdin)
+          devices = data.get("devices", {})
+
+          def runtime_version(key):
+              match = re.search(r"SimRuntime\.iOS-(\d+(?:-\d+)*)", key)
+              if not match:
+                  return ()
+              return tuple(int(part) for part in match.group(1).split("-"))
+
+          ios_runtimes = [k for k in devices if "SimRuntime.iOS-" in k]
+          for runtime in sorted(ios_runtimes, key=runtime_version, reverse=True):
+              for device in devices[runtime]:
+                  if device.get("isAvailable") and "iPhone" in device.get("name", ""):
+                      print(f"Selected {device.get(\"name\")} ({runtime}): {device[\"udid\"]}", file=sys.stderr)
+                      print(device["udid"])
+                      sys.exit(0)
+
+          print("No available iPhone Simulator found.", file=sys.stderr)
+          sys.exit(1)
+          ')
+          echo "udid=${SIM_UDID}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          xcodebuild build-for-testing \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=${{ steps.destination.outputs.udid }}" \
+            -derivedDataPath "${{ runner.temp }}/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run Unit Tests
+        run: |
+          xcodebuild test-without-building \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=${{ steps.destination.outputs.udid }}" \
+            -derivedDataPath "${{ runner.temp }}/DerivedData" \
+            -resultBundlePath "${{ runner.temp }}/TestResults.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/TestResults.xcresult
+          if-no-files-found: ignore

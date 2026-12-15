@@ -113,6 +113,9 @@ struct AccountSpendingSummary: Identifiable {
     let transactionCount: Int
     let topMerchant: String?
     let expenses: [Expense]
+    let blockedAmount: Double
+    let activeBlockCount: Int
+    let moneyBlocks: [MoneyBlock]
     let billingCycleSpent: Double?
     let billingCycleLabel: String?
     let milestoneTarget: Double
@@ -128,6 +131,10 @@ struct AccountSpendingSummary: Identifiable {
 
     var hasMilestone: Bool {
         milestoneTarget > 0
+    }
+
+    var hasBlockedFunds: Bool {
+        blockedAmount > 0
     }
 }
 
@@ -203,6 +210,7 @@ enum SpendingQueryService {
     static func summarizeAccounts(
         expenses: [Expense],
         aliases: [AccountAlias],
+        moneyBlocks: [MoneyBlock] = [],
         monthDate: Date? = nil,
         referenceDate: Date = Date()
     ) -> [AccountSpendingSummary] {
@@ -229,6 +237,27 @@ enum SpendingQueryService {
             grouped[bucketKey, default: []].append(expense)
         }
 
+        // Group MoneyBlocks by account key. Active blocks are always surfaced regardless of month filter.
+        var groupedBlocks: [String: [MoneyBlock]] = [:]
+        for block in moneyBlocks {
+            let includeBlock: Bool
+            if let monthDate {
+                includeBlock = block.isActive
+                    || calendar.isDate(block.blockedAt, equalTo: monthDate, toGranularity: .month)
+                    || (block.resolvedAt.map { calendar.isDate($0, equalTo: monthDate, toGranularity: .month) } ?? false)
+            } else {
+                includeBlock = true
+            }
+            guard includeBlock else { continue }
+
+            let key = AccountKeyNormalizer.normalize(block.accountHint)
+            let bucketKey = key.isEmpty ? AccountKeyNormalizer.unassignedKey : key.uppercased()
+            groupedBlocks[bucketKey, default: []].append(block)
+            if block.isActive && grouped[bucketKey] == nil {
+                grouped[bucketKey] = []
+            }
+        }
+
         // Also surface configured AccountAliases (e.g. cards with milestones) even if current month has ₹0 spend.
         for alias in aliases {
             let key = AccountKeyNormalizer.normalize(alias.accountKey).uppercased()
@@ -245,6 +274,11 @@ enum SpendingQueryService {
         return grouped
             .map { bucketKey, items in
                 let sortedItems = items.sorted { $0.date > $1.date }
+                let accountBlocks = (groupedBlocks[bucketKey] ?? []).sorted { $0.blockedAt > $1.blockedAt }
+                let activeBlocks = accountBlocks.filter(\.isActive)
+                let blockedDec = activeBlocks.reduce(Decimal.zero) { $0 + decimal(from: $1.amount) }
+                let blockedDouble = NSDecimalNumber(decimal: blockedDec).doubleValue
+
                 var grossDec: Decimal = 0
                 var refundDec: Decimal = 0
                 var merchantTotals: [String: Decimal] = [:]
@@ -261,12 +295,25 @@ enum SpendingQueryService {
                 let netDec = max(Decimal.zero, grossDec - refundDec)
 
                 let isUnassigned = bucketKey == AccountKeyNormalizer.unassignedKey
-                let sampleKey = isUnassigned
-                    ? bucketKey
-                    : AccountKeyNormalizer.normalize(sortedItems.first?.accountHint ?? bucketKey)
+                let sampleKey: String
+                if isUnassigned {
+                    sampleKey = bucketKey
+                } else {
+                    let rawHint = sortedItems.first?.accountHint ?? accountBlocks.first?.accountHint ?? bucketKey
+                    sampleKey = AccountKeyNormalizer.normalize(rawHint)
+                }
                 let alias = isUnassigned ? nil : AccountKeyNormalizer.alias(for: sampleKey, in: aliasLookup)
 
-                let inferredKind = alias?.kind ?? (isUnassigned ? .other : AccountKeyNormalizer.inferredKind(for: sampleKey, expenses: sortedItems))
+                let inferredKind: AccountKind
+                if let alias {
+                    inferredKind = alias.kind
+                } else if isUnassigned {
+                    inferredKind = .other
+                } else if sortedItems.isEmpty && !accountBlocks.isEmpty {
+                    inferredKind = sampleKey.contains("@") ? .upi : .bankAccount
+                } else {
+                    inferredKind = AccountKeyNormalizer.inferredKind(for: sampleKey, expenses: sortedItems)
+                }
                 let inferredIssuer = AccountKeyNormalizer.inferredBankOrIssuer(from: sortedItems)
 
                 let displayName: String
@@ -361,6 +408,9 @@ enum SpendingQueryService {
                     transactionCount: sortedItems.filter { $0.transactionKind == .expense }.count,
                     topMerchant: topMerchant,
                     expenses: sortedItems,
+                    blockedAmount: blockedDouble,
+                    activeBlockCount: activeBlocks.count,
+                    moneyBlocks: accountBlocks,
                     billingCycleSpent: cycleSpentDouble,
                     billingCycleLabel: cycleLabel,
                     milestoneTarget: milestoneTarget,
@@ -375,8 +425,18 @@ enum SpendingQueryService {
                 if lhs.isUnassigned != rhs.isUnassigned {
                     return !lhs.isUnassigned
                 }
+                if (lhs.totalSpent + lhs.blockedAmount) != (rhs.totalSpent + rhs.blockedAmount) {
+                    return (lhs.totalSpent + lhs.blockedAmount) > (rhs.totalSpent + rhs.blockedAmount)
+                }
                 return lhs.totalSpent > rhs.totalSpent
             }
+    }
+
+    static func totalActiveBlockedAmount(in blocks: [MoneyBlock]) -> Double {
+        let dec = blocks
+            .filter(\.isActive)
+            .reduce(Decimal.zero) { $0 + decimal(from: $1.amount) }
+        return NSDecimalNumber(decimal: dec).doubleValue
     }
 }
 

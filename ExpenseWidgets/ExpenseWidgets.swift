@@ -185,72 +185,6 @@ private struct MonthlyCategoriesMediumView: View {
     }
 }
 
-// MARK: - 3. Quick Receipt Scanner Widget (Deep-Link)
-
-struct ScanReceiptWidget: Widget {
-    let kind = "ScanReceiptWidget"
-
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: MonthlySpendTimelineProvider()) { entry in
-            ScanReceiptWidgetView(entry: entry)
-                .containerBackground(.background, for: .widget)
-                .widgetURL(URL(string: "laysexpensetracker://scan-receipt")!)
-        }
-        .configurationDisplayName("Scan Receipt")
-        .description("One-tap shortcut to scan a receipt or payment screenshot on-device.")
-        .supportedFamilies([.systemSmall, .accessoryCircular])
-    }
-}
-
-private struct ScanReceiptWidgetView: View {
-    @Environment(\.widgetFamily) private var family
-    let entry: MonthlySpendEntry
-
-    var body: some View {
-        if family == .accessoryCircular {
-            ZStack {
-                AccessoryWidgetBackground()
-                Image(systemName: "doc.viewfinder.fill")
-                    .font(.title3)
-            }
-        } else {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Image(systemName: "doc.viewfinder.fill")
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(.tint)
-                        .widgetAccentable()
-                    Spacer()
-                    Text("OCR")
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.secondary.opacity(0.18), in: Capsule())
-                }
-
-                Spacer(minLength: 8)
-
-                Text("Scan Receipt")
-                    .font(.headline.weight(.bold))
-                    .lineLimit(1)
-
-                Text("Photo or UPI screenshot")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-
-                Spacer(minLength: 6)
-
-                Text("Month: \(WidgetINRFormatter.format(entry.snapshot.totalSpent))")
-                    .font(.caption2.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        }
-    }
-}
-
 // MARK: - Previews
 
 #Preview("Small Spend", as: .systemSmall) {
@@ -261,12 +195,6 @@ private struct ScanReceiptWidgetView: View {
 
 #Preview("Medium Spend & Categories", as: .systemMedium) {
     MonthlyCategoriesMediumWidget()
-} timeline: {
-    MonthlySpendEntry(date: .now, snapshot: WidgetSnapshotReader.samplePreviewSnapshot())
-}
-
-#Preview("Scan Receipt", as: .systemSmall) {
-    ScanReceiptWidget()
 } timeline: {
     MonthlySpendEntry(date: .now, snapshot: WidgetSnapshotReader.samplePreviewSnapshot())
 }

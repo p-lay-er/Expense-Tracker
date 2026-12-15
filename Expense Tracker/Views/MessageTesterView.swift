@@ -51,6 +51,21 @@ struct MessageTesterView: View {
             body: "Dear Customer, Acct XX1122 is debited with INR 1,500.00 on 12-Dec-26; RAHUL SHARMA credited. UPI:634711."
         ),
         SampleMessage(
+            label: "IPO Block",
+            sender: "HDFCBK",
+            body: "Rs.14,960.00 has been blocked in A/c XX4821 for IPO mandate Bajaj Housing Finance UMN991122. Amt will be debited upon allotment."
+        ),
+        SampleMessage(
+            label: "IPO Unblock",
+            sender: "HDFCBK",
+            body: "Rs.14,960.00 unblocked in A/c XX4821 as IPO mandate UMN991122 was revoked due to no allotment."
+        ),
+        SampleMessage(
+            label: "IPO Allotment",
+            sender: "HDFCBK",
+            body: "Partial allotment: Rs.7,480.00 debited from blocked amt in A/c XX4821 for IPO mandate UMN991122. Remaining Rs.7,480.00 unblocked."
+        ),
+        SampleMessage(
             label: "OTP (Ignore)",
             sender: "AX-HDFCBK",
             body: "194820 is your OTP for transaction of Rs.1,200.00 at Flipkart. Do not share OTP with anyone."
@@ -231,9 +246,23 @@ struct MessageTesterView: View {
 
         let finalCategory = matchedRule?.action == .categorize ? matchedRule?.targetCategoryName : parsed.categoryName
         let finalConfidence: ParseConfidence = matchedRule != nil ? .high : parsed.confidence
-        let stageNote = matchedRule != nil
-            ? "3. Matched Rule '\(matchedRule?.name ?? "")' (Auto-Approved)"
-            : (finalConfidence == .low ? "3. Queued in Needs Approval (Low Confidence)" : "3. Auto-Approved")
+        let stageNote: String
+        switch parsed.mandateAction {
+        case .block:
+            stageNote = "2. Money Block (IPO / Mandate Hold)"
+        case .unblock:
+            stageNote = "2. Money Unblocked (Released)"
+        case .allotmentDeduction:
+            stageNote = "2. IPO Allotment Deduction (Expense)"
+        case .none:
+            stageNote = matchedRule != nil
+                ? "3. Matched Rule '\(matchedRule?.name ?? "")' (Auto-Approved)"
+                : (finalConfidence == .low ? "3. Queued in Needs Approval (Low Confidence)" : "3. Auto-Approved")
+        }
+
+        let categoryDisplay: String? = (parsed.mandateAction == .block || parsed.mandateAction == .unblock)
+            ? (parsed.accountHint.isEmpty ? "Mandate Hold" : "Account \(parsed.accountHint)")
+            : finalCategory
 
         previewResult = TestPreviewResult(
             stageReached: stageNote,
@@ -241,7 +270,7 @@ struct MessageTesterView: View {
             detail: parsed.confidenceReason.isEmpty ? parsed.validityReason : parsed.confidenceReason,
             amount: parsed.amount,
             merchant: matchedRule?.normalizedMerchant.isEmpty == false ? matchedRule?.normalizedMerchant : parsed.merchant,
-            category: finalCategory,
+            category: categoryDisplay,
             confidence: finalConfidence,
             usedAppleIntelligence: parsed.usedAppleIntelligence
         )

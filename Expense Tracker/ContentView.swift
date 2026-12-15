@@ -39,8 +39,6 @@ struct ContentView: View {
     ) private var pendingExpenses: [Expense]
 
     @State private var selectedTab: AppTab = .overview
-    @State private var showingDeepLinkedAddExpense = false
-    @State private var deepLinkedEntryMode: AddExpenseSheet.EntryMode = .scanReceipt
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -84,9 +82,6 @@ struct ContentView: View {
         .onOpenURL { url in
             handleDeepLink(url)
         }
-        .sheet(isPresented: $showingDeepLinkedAddExpense) {
-            AddExpenseSheet(initialMode: deepLinkedEntryMode)
-        }
     }
 
     private func syncBackgroundIntakesAndWidgets() {
@@ -101,10 +96,6 @@ struct ContentView: View {
         let host = (url.host ?? "").lowercased()
 
         switch host {
-        case "scan-receipt":
-            selectedTab = .overview
-            deepLinkedEntryMode = .scanReceipt
-            showingDeepLinkedAddExpense = true
         case "import-share":
             Task {
                 let imported = await ShareIntakeService.drainPendingIntakes(in: modelContext)

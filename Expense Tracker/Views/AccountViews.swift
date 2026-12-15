@@ -14,16 +14,20 @@ struct AccountAliasTarget: Identifiable, Hashable {
 
 struct AccountDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
     @Query(sort: \Expense.date, order: .reverse) private var allExpenses: [Expense]
     @Query(sort: \ExpenseCategory.sortOrder) private var categories: [ExpenseCategory]
     @Query private var aliases: [AccountAlias]
+    @Query(sort: \MoneyBlock.blockedAt, order: .reverse) private var allMoneyBlocks: [MoneyBlock]
 
     let target: AccountDetailTarget
 
     @State private var scope: Scope = .selectedMonth
     @State private var selectedExpense: Expense?
     @State private var showAliasEditor = false
+    @State private var blockToSettle: MoneyBlock?
+    @State private var showAddBlockSheet = false
 
     private enum Scope: String, CaseIterable, Identifiable {
         case selectedMonth
@@ -65,6 +69,24 @@ struct AccountDetailSheet: View {
             }
             return !key.isEmpty && key.localizedCaseInsensitiveCompare(target.normalizedKey) == .orderedSame
         }
+    }
+
+    private var accountMoneyBlocks: [MoneyBlock] {
+        allMoneyBlocks.filter { block in
+            let key = AccountKeyNormalizer.normalize(block.accountHint)
+            if isUnassigned {
+                return key.isEmpty
+            }
+            return !key.isEmpty && key.localizedCaseInsensitiveCompare(target.normalizedKey) == .orderedSame
+        }
+    }
+
+    private var activeAccountBlocks: [MoneyBlock] {
+        accountMoneyBlocks.filter(\.isActive)
+    }
+
+    private var totalBlockedOnAccount: Double {
+        SpendingQueryService.totalActiveBlockedAmount(in: accountMoneyBlocks)
     }
 
     private var scopedTransactions: [Expense] {
@@ -201,6 +223,17 @@ struct AccountDetailSheet: View {
                                 Text(INRFormatter.format(totalSpent))
                                     .font(.title2.weight(.bold).monospacedDigit())
                             }
+                            if totalBlockedOnAccount > 0 {
+                                Spacer()
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Blocked")
+                                        .font(.caption)
+                                        .foregroundStyle(.indigo)
+                                    Text(INRFormatter.format(totalBlockedOnAccount))
+                                        .font(.title3.weight(.bold).monospacedDigit())
+                                        .foregroundStyle(.indigo)
+                                }
+                            }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text("Transactions")
@@ -248,6 +281,69 @@ struct AccountDetailSheet: View {
                             }
                             .padding(.vertical, 2)
                         }
+                    }
+                }
+
+                if !accountMoneyBlocks.isEmpty || !isUnassigned {
+                    Section {
+                        if activeAccountBlocks.isEmpty && accountMoneyBlocks.isEmpty {
+                            Text("No blocked mandates on this account.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(accountMoneyBlocks) { block in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(block.title.isEmpty ? "IPO Mandate" : block.title)
+                                                .font(.subheadline.weight(.semibold))
+                                            HStack(spacing: 6) {
+                                                Label(block.status.displayName, systemImage: block.status.sfSymbol)
+                                                    .font(.caption2.weight(.semibold))
+                                                    .foregroundStyle(block.isActive ? .indigo : (block.status == .unblocked ? .teal : .orange))
+                                                Text("• \(block.blockedAt.formatted(date: .abbreviated, time: .omitted))")
+                                                    .font(.caption2)
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                        }
+                                        Spacer()
+                                        Text(INRFormatter.format(block.status == .deducted ? block.deductedAmount : block.amount))
+                                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                                            .foregroundStyle(block.isActive ? .indigo : .primary)
+                                    }
+
+                                    if block.isActive {
+                                        HStack(spacing: 8) {
+                                            Button("Unblocked") {
+                                                MoneyBlockLifecycle.markUnblocked(block, in: modelContext)
+                                            }
+                                            .font(.caption.weight(.semibold))
+                                            .buttonStyle(.bordered)
+                                            .tint(.teal)
+
+                                            Button("Allotted & Deduct") {
+                                                blockToSettle = block
+                                            }
+                                            .font(.caption.weight(.semibold))
+                                            .buttonStyle(.borderedProminent)
+                                            .tint(.indigo)
+                                        }
+                                    }
+                                }
+                                .padding(.vertical, 2)
+                            }
+                        }
+
+                        if !isUnassigned {
+                            Button {
+                                showAddBlockSheet = true
+                            } label: {
+                                Label("Block Money on This Account", systemImage: "lock.fill")
+                                    .font(.subheadline.weight(.medium))
+                            }
+                        }
+                    } header: {
+                        Text("Blocked Funds (\(activeAccountBlocks.count) Active)")
                     }
                 }
 
@@ -303,6 +399,12 @@ struct AccountDetailSheet: View {
             }
             .sheet(item: $selectedExpense) { expense in
                 ExpenseDetailSheet(expense: expense)
+            }
+            .sheet(item: $blockToSettle) { block in
+                AllotmentSettlementSheet(block: block, categories: categories)
+            }
+            .sheet(isPresented: $showAddBlockSheet) {
+                AddMoneyBlockSheet(initialAccountHint: isUnassigned ? "" : target.normalizedKey)
             }
         }
     }
@@ -466,12 +568,18 @@ struct AccountAliasEditorSheet: View {
 struct AccountsManagerView: View {
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
     @Query private var aliases: [AccountAlias]
+    @Query(sort: \MoneyBlock.blockedAt, order: .reverse) private var moneyBlocks: [MoneyBlock]
 
     @State private var selectedDetail: AccountDetailTarget?
     @State private var editingAliasTarget: AccountAliasTarget?
 
     private var allSummaries: [AccountSpendingSummary] {
-        SpendingQueryService.summarizeAccounts(expenses: expenses, aliases: aliases, monthDate: nil)
+        SpendingQueryService.summarizeAccounts(
+            expenses: expenses,
+            aliases: aliases,
+            moneyBlocks: moneyBlocks,
+            monthDate: nil
+        )
     }
 
     var body: some View {
@@ -524,6 +632,12 @@ struct AccountsManagerView: View {
                                     Text(INRFormatter.format(summary.totalSpent))
                                         .font(.subheadline.weight(.semibold).monospacedDigit())
                                         .foregroundStyle(.primary)
+
+                                    if summary.hasBlockedFunds {
+                                        Label(INRFormatter.format(summary.blockedAmount), systemImage: "lock.fill")
+                                            .font(.caption2.weight(.semibold).monospacedDigit())
+                                            .foregroundStyle(.indigo)
+                                    }
 
                                     if !summary.isUnassigned && summary.alias == nil {
                                         Button("Name") {

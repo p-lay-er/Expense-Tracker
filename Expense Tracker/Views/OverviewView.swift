@@ -5,6 +5,7 @@ struct OverviewView: View {
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
     @Query(sort: \ExpenseCategory.sortOrder) private var categories: [ExpenseCategory]
     @Query private var accountAliases: [AccountAlias]
+    @Query(sort: \MoneyBlock.blockedAt, order: .reverse) private var moneyBlocks: [MoneyBlock]
 
     @AppStorage(AppGroupDefaults.monthlyBudgetKey, store: AppGroupDefaults.shared)
     private var monthlyOverallBudget: Double = 40000
@@ -23,6 +24,14 @@ struct OverviewView: View {
 
     private var pendingExpenses: [Expense] {
         expenses.filter(\.isPendingApproval)
+    }
+
+    private var activeMoneyBlocks: [MoneyBlock] {
+        moneyBlocks.filter(\.isActive)
+    }
+
+    private var totalBlockedAmount: Double {
+        SpendingQueryService.totalActiveBlockedAmount(in: moneyBlocks)
     }
 
     private var monthSummary: MonthlySpendSummary {
@@ -53,6 +62,10 @@ struct OverviewView: View {
                 GlassEffectContainer(spacing: 14) {
                     heroSummaryCard
 
+                    if !activeMoneyBlocks.isEmpty {
+                        moneyBlockedBannerCard
+                    }
+
                     if !pendingExpenses.isEmpty {
                         approvalBannerCard
                     }
@@ -70,15 +83,7 @@ struct OverviewView: View {
         }
         .navigationTitle("Lay's Expense Tracker")
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    initialEntryMode = .scanReceipt
-                    showingAddExpense = true
-                } label: {
-                    Image(systemName: "doc.viewfinder")
-                }
-                .accessibilityLabel("Scan Receipt")
-
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     initialEntryMode = .pasteMessage
                     showingAddExpense = true
@@ -154,6 +159,48 @@ struct OverviewView: View {
         }
         .padding(20)
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+    }
+
+    private var moneyBlockedBannerCard: some View {
+        let accountsSummaryText: String = {
+            let labels = Array(Set(activeMoneyBlocks.map { $0.resolvedAccountLabel(using: aliasLookup) })).sorted()
+            if labels.isEmpty { return "Tap to manage blocked IPO / mandate funds" }
+            if labels.count == 1 { return "Held in \(labels[0])" }
+            return "Held across \(labels.count) accounts (\(labels.prefix(2).joined(separator: ", ")))"
+        }()
+
+        return NavigationLink {
+            MoneyBlocksView()
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(Color.indigo.opacity(0.20))
+                    Image(systemName: "lock.fill")
+                        .foregroundStyle(.indigo)
+                }
+                .frame(width: 40, height: 40)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(INRFormatter.format(totalBlockedAmount)) blocked (\(activeMoneyBlocks.count) \(activeMoneyBlocks.count == 1 ? "mandate" : "mandates"))")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(accountsSummaryText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(16)
+            .glassEffect(.regular.tint(.indigo.opacity(0.18)).interactive(), in: .rect(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
     }
 
     private var approvalBannerCard: some View {
@@ -236,9 +283,9 @@ struct OverviewView: View {
                 ContentUnavailableView {
                     Label("No Expenses Yet", systemImage: "indianrupeesign.circle")
                 } description: {
-                    Text("Connect iPhone Shortcuts in Settings to auto-detect INR messages, or tap + to paste an SMS, scan a receipt, or add manually.")
+                    Text("Connect iPhone Shortcuts in Settings to auto-detect INR messages, or tap + to paste an SMS or add manually.")
                 } actions: {
-                    Button("Add or Scan Receipt") {
+                    Button("Add Expense") {
                         initialEntryMode = .pasteMessage
                         showingAddExpense = true
                     }

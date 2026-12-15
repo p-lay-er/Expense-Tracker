@@ -293,11 +293,12 @@ enum ExpenseInsightsService {
         expenses: [Expense],
         aliases: [AccountAlias] = [],
         categories: [ExpenseCategory] = [],
+        moneyBlocks: [MoneyBlock] = [],
         monthDate: Date
     ) async -> String {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            return "Ask anything about your INR spending, budgets, refunds, or card milestones."
+            return "Ask anything about your INR spending, budgets, blocked IPO mandates, or card milestones."
         }
 
         let recordSnapshots = SpendingQueryService.snapshots(from: expenses)
@@ -310,6 +311,7 @@ enum ExpenseInsightsService {
             expenses: expenses,
             aliases: aliases,
             categories: categories,
+            moneyBlocks: moneyBlocks,
             monthDate: monthDate
         )
 
@@ -352,6 +354,7 @@ enum ExpenseInsightsService {
         expenses: [Expense],
         aliases: [AccountAlias] = [],
         categories: [ExpenseCategory] = [],
+        moneyBlocks: [MoneyBlock] = [],
         monthDate: Date
     ) -> String {
         let monthly = SpendingQueryService.monthlySpendSummary(
@@ -378,8 +381,17 @@ enum ExpenseInsightsService {
         let accountSummaries = SpendingQueryService.summarizeAccounts(
             expenses: expenses,
             aliases: aliases,
+            moneyBlocks: moneyBlocks,
             monthDate: monthDate
         )
+
+        let activeBlocks = moneyBlocks.filter(\.isActive)
+        let totalBlocked = SpendingQueryService.totalActiveBlockedAmount(in: moneyBlocks)
+        let activeBlockLines = activeBlocks.map { block in
+            let acct = block.accountHint.isEmpty ? "Unspecified Account" : block.accountHint
+            return "- \(block.title): \(INRFormatter.format(block.amount)) in \(acct)"
+        }
+        .joined(separator: "\n")
 
         let topCategories = monthly.categories
             .map { "- \($0.name): \(INRFormatter.formatDecimal($0.netDecimal))" }
@@ -400,6 +412,9 @@ enum ExpenseInsightsService {
             .map { summary in
                 let keyNote = summary.isUnassigned ? "" : " [\(summary.normalizedKey)]"
                 var line = "- \(summary.displayName)\(keyNote): \(INRFormatter.format(summary.totalSpent)) (\(summary.transactionCount) txns)"
+                if summary.hasBlockedFunds {
+                    line += " • Blocked: \(INRFormatter.format(summary.blockedAmount)) (\(summary.activeBlockCount) active)"
+                }
                 if let cycleSpent = summary.billingCycleSpent, let cycleLabel = summary.billingCycleLabel {
                     line += " • Cycle (\(cycleLabel)): \(INRFormatter.format(cycleSpent))"
                 }
@@ -414,7 +429,8 @@ enum ExpenseInsightsService {
         return """
         Month: \(monthTitle)
         Net Approved Spend: \(INRFormatter.formatDecimal(monthly.netSpentDecimal)) across \(monthly.expenseCount) expenses (Refunds netted: \(INRFormatter.formatDecimal(monthly.refundsNettedDecimal)), Internal transfers excluded: \(INRFormatter.formatDecimal(monthly.internalTransfersDecimal)))
-        By Category:
+        Active Blocked Funds (Mandates/IPO): \(INRFormatter.format(totalBlocked)) across \(activeBlocks.count) active holds
+        \(activeBlockLines.isEmpty ? "" : activeBlockLines + "\n")By Category:
         \(topCategories.isEmpty ? "- None" : topCategories)
         By Card & Account:
         \(accountBreakdown.isEmpty ? "- None" : accountBreakdown)

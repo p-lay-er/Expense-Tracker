@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
-import Vision
 
 private struct SharePendingIntakePayload: Codable {
     let id: UUID
@@ -60,21 +59,10 @@ final class ShareViewController: UIViewController {
         for item in items {
             let attachments = item.attachments ?? []
             for provider in attachments {
-                if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier),
-                   let image = await loadImage(from: provider) {
-                    let ocrText = (try? await recognizeText(from: image)) ?? ""
-                    return Self.parseDraft(
-                        from: ocrText,
-                        previewImage: image,
-                        sourceLabel: "Payment Screenshot"
-                    )
-                }
-
                 if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
                    let text = await loadText(from: provider, typeIdentifier: UTType.plainText.identifier) {
                     return Self.parseDraft(
                         from: text,
-                        previewImage: nil,
                         sourceLabel: "Shared Text"
                     )
                 }
@@ -83,7 +71,6 @@ final class ShareViewController: UIViewController {
                    let text = await loadText(from: provider, typeIdentifier: UTType.text.identifier) {
                     return Self.parseDraft(
                         from: text,
-                        previewImage: nil,
                         sourceLabel: "Shared Text"
                     )
                 }
@@ -91,25 +78,6 @@ final class ShareViewController: UIViewController {
         }
 
         return .empty
-    }
-
-    private func loadImage(from provider: NSItemProvider) async -> UIImage? {
-        await withCheckedContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: UTType.image.identifier, options: nil) { item, _ in
-                if let image = item as? UIImage {
-                    continuation.resume(returning: image)
-                } else if let url = item as? URL,
-                          let data = try? Data(contentsOf: url),
-                          let image = UIImage(data: data) {
-                    continuation.resume(returning: image)
-                } else if let data = item as? Data,
-                          let image = UIImage(data: data) {
-                    continuation.resume(returning: image)
-                } else {
-                    continuation.resume(returning: nil)
-                }
-            }
-        }
     }
 
     private func loadText(from provider: NSItemProvider, typeIdentifier: String) async -> String? {
@@ -125,36 +93,6 @@ final class ShareViewController: UIViewController {
                     continuation.resume(returning: nil)
                 }
             }
-        }
-    }
-
-    private func recognizeText(from image: UIImage) async throws -> String {
-        guard let cgImage = image.cgImage else { return "" }
-        let orientation = Self.cgOrientation(for: image.imageOrientation)
-        return try await Task.detached(priority: .userInitiated) {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            request.recognitionLanguages = ["en-IN", "en-US"]
-            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:])
-            try handler.perform([request])
-            return (request.results ?? [])
-                .compactMap { $0.topCandidates(1).first?.string }
-                .joined(separator: "\n")
-        }.value
-    }
-
-    private static func cgOrientation(for orientation: UIImage.Orientation) -> CGImagePropertyOrientation {
-        switch orientation {
-        case .up: return .up
-        case .down: return .down
-        case .left: return .left
-        case .right: return .right
-        case .upMirrored: return .upMirrored
-        case .downMirrored: return .downMirrored
-        case .leftMirrored: return .leftMirrored
-        case .rightMirrored: return .rightMirrored
-        @unknown default: return .up
         }
     }
 
@@ -182,7 +120,6 @@ final class ShareViewController: UIViewController {
 
     private static func parseDraft(
         from rawText: String,
-        previewImage: UIImage?,
         sourceLabel: String
     ) -> ExtractedShareDraft {
         let trimmed = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -195,8 +132,7 @@ final class ShareViewController: UIViewController {
             merchant: merchant,
             categoryName: category,
             notes: "",
-            sourceLabel: sourceLabel,
-            previewImage: previewImage
+            sourceLabel: sourceLabel
         )
     }
 
@@ -314,25 +250,11 @@ private struct ShareIntakeSheetView: View {
                 if isLoading {
                     HStack(spacing: 12) {
                         ProgressView()
-                        Text("Scanning on-device with Vision OCR…")
+                        Text("Reading shared text…")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    if let image = draft.previewImage {
-                        Section {
-                            HStack {
-                                Spacer()
-                                Image(uiImage: image)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(maxHeight: 160)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                Spacer()
-                            }
-                        }
-                    }
-
                     Section("Expense Details") {
                         HStack {
                             Text("₹")

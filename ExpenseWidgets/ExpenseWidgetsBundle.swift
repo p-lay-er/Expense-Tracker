@@ -6,6 +6,5 @@ struct ExpenseWidgetsBundle: WidgetBundle {
     var body: some Widget {
         MonthlySpendSmallWidget()
         MonthlyCategoriesMediumWidget()
-        ScanReceiptWidget()
     }
 }

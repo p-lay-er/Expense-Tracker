@@ -81,27 +81,56 @@ enum ShareIntakeService {
         var processedCount = 0
         for (fileURL, item) in pending {
             if let overrideAmount = item.overrideAmount, overrideAmount > 0 {
-                let draft = await ReceiptOCRService.parseReceiptText(item.text, in: context)
-                let cleanMerchant = (item.overrideMerchant?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
-                    ? item.overrideMerchant!.trimmingCharacters(in: .whitespacesAndNewlines)
-                    : draft.merchant
+                let catDescriptor = FetchDescriptor<ExpenseCategory>(sortBy: [SortDescriptor(\.sortOrder)])
+                let categories = (try? context.fetch(catDescriptor)) ?? []
+                let categoryNames = categories.isEmpty ? ExpenseCategory.defaultSeeds.map(\.name) : categories.map(\.name)
+
+                let aliasDescriptor = FetchDescriptor<MerchantAlias>()
+                let aliasModels = (try? context.fetch(aliasDescriptor)) ?? []
+                let aliasSnapshots = aliasModels.map {
+                    MerchantAliasSnapshot(
+                        id: $0.id,
+                        pattern: $0.pattern,
+                        normalizedName: $0.normalizedName,
+                        defaultCategoryName: $0.defaultCategoryName,
+                        isSeed: $0.isSeed
+                    )
+                }
+
+                let parsed = await ExpenseParserService.parseMessage(
+                    item.text,
+                    sender: item.sender,
+                    availableCategories: categoryNames,
+                    merchantAliases: aliasSnapshots
+                )
+                let cleanMerchant: String
+                if let overrideMerchant = item.overrideMerchant?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !overrideMerchant.isEmpty {
+                    cleanMerchant = overrideMerchant
+                } else if !parsed.merchant.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    cleanMerchant = parsed.merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+                } else {
+                    cleanMerchant = "Shared Expense"
+                }
+
                 let categoryName = (item.overrideCategory?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
                     ? item.overrideCategory!.trimmingCharacters(in: .whitespacesAndNewlines)
-                    : draft.categoryName
-                let combinedNotes = [item.notes ?? "", draft.notes]
-                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                    .filter { !$0.isEmpty }
-                    .joined(separator: " • ")
+                    : parsed.categoryName
+                let cleanNotes = item.notes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let upiVpa = parsed.upiVpa.isEmpty ? MerchantAliasResolver.extractUpiVpa(from: item.text) : parsed.upiVpa
+                let accountHint = parsed.accountHint.isEmpty
+                    ? ExpenseParserService.extractAccountHint(from: item.text)
+                    : parsed.accountHint
 
                 let expense = Expense(
                     amount: overrideAmount,
                     merchant: cleanMerchant,
-                    rawMerchant: draft.rawMerchant,
-                    upiVpa: draft.upiVpa,
+                    rawMerchant: parsed.rawMerchant,
+                    upiVpa: upiVpa,
                     date: item.createdAt,
-                    transactionKind: draft.transactionKind,
-                    paymentMethod: draft.paymentMethod,
-                    accountHint: draft.accountHint,
+                    transactionKind: parsed.transactionKind,
+                    paymentMethod: parsed.paymentMethod,
+                    accountHint: AccountKeyNormalizer.normalize(accountHint),
                     categoryName: categoryName,
                     rawMessage: item.text,
                     sender: item.sender,
@@ -109,7 +138,7 @@ enum ShareIntakeService {
                     confidenceReason: "Confirmed via Share Sheet (\(item.sourceLabel))",
                     approvalStatus: .approved,
                     source: .shareExtension,
-                    notes: combinedNotes
+                    notes: cleanNotes
                 )
                 MessageIngestionCoordinator.reconcileLinks(for: expense, in: context)
                 context.insert(expense)

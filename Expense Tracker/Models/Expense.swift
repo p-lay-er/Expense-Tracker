@@ -108,7 +108,6 @@ nonisolated enum ExpenseSource: String, CaseIterable, Codable, Sendable {
     case shortcutAutomation
     case manual
     case pastedMessage
-    case ocrScreenshot
     case shareExtension
 
     var displayName: String {
@@ -119,8 +118,6 @@ nonisolated enum ExpenseSource: String, CaseIterable, Codable, Sendable {
             return "Manual Entry"
         case .pastedMessage:
             return "Pasted Message"
-        case .ocrScreenshot:
-            return "Receipt / Screenshot"
         case .shareExtension:
             return "Share Sheet"
         }
@@ -148,6 +145,7 @@ final class Expense {
     var sourceRaw: String = ExpenseSource.manual.rawValue
     var matchedRuleID: UUID? = nil
     var messageHash: String = ""
+    var upiReference: String = ""
     var notes: String = ""
     var createdAt: Date = Date()
 
@@ -171,6 +169,7 @@ final class Expense {
         source: ExpenseSource = .manual,
         matchedRuleID: UUID? = nil,
         messageHash: String = "",
+        upiReference: String = "",
         notes: String = "",
         createdAt: Date = Date()
     ) {
@@ -193,6 +192,7 @@ final class Expense {
         self.sourceRaw = source.rawValue
         self.matchedRuleID = matchedRuleID
         self.messageHash = messageHash
+        self.upiReference = upiReference
         self.notes = notes
         self.createdAt = createdAt
     }

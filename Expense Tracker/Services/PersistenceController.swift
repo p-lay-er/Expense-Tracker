@@ -117,7 +117,9 @@ final class PersistenceController {
         ExpenseCategory.self,
         MessageRule.self,
         AccountAlias.self,
-        MerchantAlias.self
+        MerchantAlias.self,
+        MoneyBlock.self,
+        MessageArrivalRecord.self
     ])
 
     let container: ModelContainer
@@ -219,6 +221,10 @@ final class PersistenceController {
 enum AutomationOutcome: String, Sendable {
     case loggedApproved = "Logged automatically"
     case queuedForApproval = "Queued for approval"
+    case moneyBlocked = "Money blocked (Mandate / IPO)"
+    case moneyUnblocked = "Blocked money released"
+    case moneyBlockDeducted = "Mandate deducted (Allotted)"
+    case selfTransferCancelled = "Self-transfer excluded"
     case ignoredNonTransaction = "Ignored (not a transaction)"
     case ignoredByRule = "Ignored by user rule"
     case skippedDuplicate = "Skipped duplicate"
@@ -266,9 +272,9 @@ final class AutomationStats {
         defaults.set(outcome.rawValue, forKey: Keys.lastOutcome)
 
         switch outcome {
-        case .loggedApproved, .queuedForApproval:
+        case .loggedApproved, .queuedForApproval, .moneyBlocked, .moneyUnblocked, .moneyBlockDeducted:
             defaults.set(totalLogged + 1, forKey: Keys.totalLogged)
-        case .ignoredNonTransaction, .ignoredByRule, .skippedDuplicate:
+        case .ignoredNonTransaction, .ignoredByRule, .skippedDuplicate, .selfTransferCancelled:
             defaults.set(totalIgnored + 1, forKey: Keys.totalIgnored)
         }
     }

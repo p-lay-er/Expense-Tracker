@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Query private var categories: [ExpenseCategory]
     @Query private var accountAliases: [AccountAlias]
     @Query private var merchantAliases: [MerchantAlias]
+    @Query private var moneyBlocks: [MoneyBlock]
 
     @State private var totalChecked = AutomationStats.shared.totalChecked
     @State private var totalLogged = AutomationStats.shared.totalLogged
@@ -25,7 +26,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(ExpenseParserService.availabilityDescription)
                             .font(.subheadline.weight(.medium))
-                        Text("All message classification, OCR, and INR parsing runs 100% locally on your iPhone.")
+                        Text("All message classification and INR parsing runs 100% locally on your iPhone.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -101,6 +102,19 @@ struct SettingsView: View {
             }
 
             Section("Customization & Testing") {
+                NavigationLink {
+                    MoneyBlocksView()
+                } label: {
+                    let activeCount = moneyBlocks.filter(\.isActive).count
+                    let activeTotal = SpendingQueryService.totalActiveBlockedAmount(in: moneyBlocks)
+                    HStack {
+                        Label("Money Blocking & Mandates", systemImage: "lock.fill")
+                        Spacer()
+                        Text(activeCount > 0 ? "\(activeCount) • \(INRFormatter.format(activeTotal))" : "None active")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
                 NavigationLink {
                     AccountsManagerView()
                 } label: {

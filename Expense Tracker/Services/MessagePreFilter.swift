@@ -13,8 +13,11 @@ nonisolated enum MessagePreFilter {
         "txn", "transaction", "withdrawn", "purchase",
         "refund", "reversed", "reversal", "cashback",
         "emi", "mandate", "autopay",
+        "blocked", "unblocked", "unblock", "lien", "revoked",
+        "released", "allotment", "allotted", "asba", "ipo", "deducted",
         "neft", "imps", "rtgs", "pos ", "atm", "wallet",
-        "sent to", "received from", "charged", "amt sent", "billpay"
+        "sent to", "received from", "received", "deposited", "added to",
+        "charged", "amt sent", "billpay", "rrn", "utr", "ref no"
     ]
 
     private static let otpKeywords: [String] = [
@@ -24,7 +27,9 @@ nonisolated enum MessagePreFilter {
     ]
 
     private static let strongCompletedKeywords: [String] = [
-        "debited", "spent", "charged", "withdrawn", "amt sent", "refund", "reversed", "credited"
+        "debited", "spent", "charged", "withdrawn", "amt sent", "refund", "reversed", "credited",
+        "has been blocked", "amount blocked", "amt blocked", "funds blocked", "lien marked",
+        "has been unblocked", "is unblocked", "amount unblocked", "amt unblocked", "funds released", "allotted"
     ]
 
     private static let promoKeywords: [String] = [

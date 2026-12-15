@@ -6,6 +6,7 @@ struct InsightsView: View {
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
     @Query(sort: \ExpenseCategory.sortOrder) private var categories: [ExpenseCategory]
     @Query private var accountAliases: [AccountAlias]
+    @Query(sort: \MoneyBlock.blockedAt, order: .reverse) private var moneyBlocks: [MoneyBlock]
 
     @State private var selectedMonth = Date()
     @State private var questionText = ""
@@ -102,8 +103,13 @@ struct InsightsView: View {
         SpendingQueryService.summarizeAccounts(
             expenses: expenses,
             aliases: accountAliases,
+            moneyBlocks: moneyBlocks,
             monthDate: selectedMonth
         )
+    }
+
+    private var hasAnyBlockedFunds: Bool {
+        moneyBlocks.contains(where: \.isActive)
     }
 
     var body: some View {
@@ -112,7 +118,7 @@ struct InsightsView: View {
                 monthSelectorCard
                 askAICard
 
-                if monthExpenses.isEmpty && totalMonthSpend == 0 {
+                if monthExpenses.isEmpty && totalMonthSpend == 0 && !hasAnyBlockedFunds {
                     ContentUnavailableView(
                         "No Data for \(selectedMonth.formatted(.dateTime.month(.wide)))",
                         systemImage: "chart.pie",
@@ -120,11 +126,17 @@ struct InsightsView: View {
                     )
                     .padding(.vertical, 24)
                 } else {
-                    categoryDonutCard
+                    if !categorySlices.isEmpty || totalMonthSpend > 0 {
+                        categoryDonutCard
+                    }
                     cardsAndAccountsCard
-                    dailyTrendCard
+                    if !dailySpends.isEmpty {
+                        dailyTrendCard
+                    }
                     categoryBudgetsCard
-                    topMerchantsCard
+                    if !topMerchants.isEmpty {
+                        topMerchantsCard
+                    }
                 }
             }
             .padding()
@@ -375,6 +387,18 @@ struct InsightsView: View {
                     ProgressView(value: share)
                         .tint(summary.isUnassigned ? .secondary : .accentColor)
 
+                    if summary.hasBlockedFunds {
+                        HStack(spacing: 6) {
+                            Label(
+                                "Blocked: \(INRFormatter.format(summary.blockedAmount)) (\(summary.activeBlockCount) active)",
+                                systemImage: "lock.fill"
+                            )
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.indigo)
+                            Spacer()
+                        }
+                    }
+
                     if let alias = summary.alias, alias.milestoneTargetAmount > 0 {
                         let mRatio = min(1.0, max(0, summary.milestoneSpent / alias.milestoneTargetAmount))
                         HStack {
@@ -483,6 +507,7 @@ struct InsightsView: View {
             expenses: expenses,
             aliases: accountAliases,
             categories: categories,
+            moneyBlocks: moneyBlocks,
             monthDate: selectedMonth
         )
         isAskingAI = false

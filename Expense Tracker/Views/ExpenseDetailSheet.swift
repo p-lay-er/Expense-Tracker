@@ -155,11 +155,11 @@ struct ExpenseDetailSheet: View {
                         }
 
                         if !expense.rawMessage.isEmpty {
-                            Section(expense.source == .ocrScreenshot ? "Recognized Receipt Text" : "Original Message") {
+                            Section("Original Message") {
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
                                         if !expense.sender.isEmpty {
-                                            Label(expense.sender, systemImage: expense.source == .ocrScreenshot ? "doc.viewfinder" : "message.fill")
+                                            Label(expense.sender, systemImage: "message.fill")
                                                 .font(.caption.weight(.semibold))
                                                 .foregroundStyle(.secondary)
                                         }

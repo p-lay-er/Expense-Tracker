@@ -64,11 +64,7 @@ struct ExpenseRowView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    if expense.source == .ocrScreenshot {
-                        Image(systemName: "doc.viewfinder")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    } else if expense.source == .shareExtension {
+                    if expense.source == .shareExtension {
                         Image(systemName: "square.and.arrow.down")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
