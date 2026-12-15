@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 enum AppGroupDefaults {
-    static let appGroupIdentifier = "group.com.laypatel.expense-tracker"
+    static let appGroupIdentifier = "group.com.the-tracker.app"
     static let monthlyBudgetKey = "monthlyOverallBudget"
     private static let sqliteMigrationDoneKey = "didMigrateSQLiteToAppGroupV1"
 
@@ -23,7 +23,7 @@ enum AppGroupDefaults {
 
     static func sharedStoreURL() -> URL? {
         sharedContainerSupportDirectory()?
-            .appendingPathComponent("ExpenseTrackerLocal.store")
+            .appendingPathComponent("TheTrackerLocal.store")
     }
 
     static func migrateLegacyStandardDefaultsIfNeeded() {
@@ -132,13 +132,13 @@ final class PersistenceController {
         let configuration: ModelConfiguration
         if let sharedStoreURL = AppGroupDefaults.sharedStoreURL() {
             configuration = ModelConfiguration(
-                "ExpenseTrackerLocal",
+                "TheTrackerLocal",
                 schema: Self.schema,
                 url: sharedStoreURL
             )
         } else {
             configuration = ModelConfiguration(
-                "ExpenseTrackerLocal",
+                "TheTrackerLocal",
                 schema: Self.schema,
                 isStoredInMemoryOnly: false
             )
@@ -158,7 +158,7 @@ final class PersistenceController {
 
     static func makeInMemoryContainer() throws -> ModelContainer {
         let configuration = ModelConfiguration(
-            "ExpenseTrackerInMemory",
+            "TheTrackerInMemory",
             schema: schema,
             isStoredInMemoryOnly: true
         )

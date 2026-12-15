@@ -67,7 +67,7 @@ extension Color {
 }
 
 enum WidgetSnapshotReader {
-    static let appGroupIdentifier = "group.com.laypatel.expense-tracker"
+    static let appGroupIdentifier = "group.com.the-tracker.app"
     private static let fileName = "widget-spend-snapshot.json"
     private static let defaultsKey = "widgetSpendSnapshotData"
 

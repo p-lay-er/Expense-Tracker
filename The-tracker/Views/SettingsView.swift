@@ -50,7 +50,7 @@ struct SettingsView: View {
                     1. Open the Apple Shortcuts app -> Automation tab -> tap +.
                     2. Choose Message.
                     3. Leave Sender empty, type a single space " " in Message Contains, and pick Run Immediately (disable Notify When Run).
-                    4. Tap Next -> New Blank Automation -> Add Action -> search Lay's ET -> select "Process Message for Expense".
+                    4. Tap Next -> New Blank Automation -> Add Action -> search TT -> select "Process Message for Expense".
                     5. Set Message Text to Shortcut Input (Content) and Sender to Shortcut Input (Sender).
                     """)
                     .font(.caption)
@@ -72,7 +72,7 @@ struct SettingsView: View {
                         .font(.subheadline.weight(.semibold))
 
                     Text("""
-                    Create a Shortcut in Apple Shortcuts -> tap + -> Add Action -> search Lay's ET -> select "Get Current Month Spend".
+                    Create a Shortcut in Apple Shortcuts -> tap + -> Add Action -> search TT -> select "Get Current Month Spend".
                     Shows your net INR spend starting from the 1st of the current month up to today.
                     """)
                     .font(.caption)

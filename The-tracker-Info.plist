@@ -35,10 +35,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.laypatel.expense-tracker</string>
+			<string>com.the-tracker.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>laysexpensetracker</string>
+				<string>thetracker</string>
 			</array>
 		</dict>
 	</array>

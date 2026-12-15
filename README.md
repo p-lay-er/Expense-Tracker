@@ -1,187 +1,113 @@
-# Lay's Expense Tracker (`Lay's ET`)
+<p align="center">
+  <img src="Images/logo.jpg" alt="The-tracker App Icon" width="96" />
+</p>
 
-A privacy-first, **100% on-device** iOS personal finance and INR expense tracker built with SwiftUI, SwiftData, Apple Intelligence (`FoundationModels`), Vision OCR, App Intents, WidgetKit, and an iOS Share Extension.
+# The-tracker (`TT`)
 
-Designed specifically around Indian banking SMS alerts, RuPay-on-UPI, UPI VPAs, credit card billing cycles, and Indian payment apps (GPay, PhonePe, Paytm, CRED, BHIM) — with zero third-party dependencies and zero cloud data transmission.
+**Your financial data in your hands, at your fingertips — for free.**
 
----
+I built **The-tracker (`TT`)** for myself because I got tired of manually logging every UPI coffee or trusting third-party cloud apps with my bank alerts. Since I'm already paying for the developer account and hosting to keep it running on my own iPhone, you might as well use it too.
 
-## Key Features
-
-### 1. Automated SMS & Payment Alert Ingestion (3-Tier Funnel)
-`MessageIngestionCoordinator` processes incoming bank/UPI alerts locally through a deterministic-plus-AI pipeline:
-1. **Explicit Ignore Rules (`RuleEngine`)**: Immediately drops messages matching user-defined ignore rules.
-2. **Sub-Millisecond Pre-Filter (`MessagePreFilter`)**: Rejects OTPs, promotional/loan offers, and casual messages without invoking the language model unless strong completion cues are present.
-3. **On-Device AI + Deterministic Safety Net (`ExpenseParserService`)**:
-   - Uses Apple's on-device `FoundationModels` (`SystemLanguageModel.default` with structured `@Generable` output `AIExpenseExtraction`) to classify transaction validity, INR amount, merchant, UPI VPA, category, payment method, masked account/card key, and confidence.
-   - Includes a deterministic bank-alert rescue path (`rescueBankAlertIfStrongEvidence`) and full regex/heuristic `fallbackParse` when Apple Intelligence is unavailable.
-4. **Merchant, VPA & Rule Resolution (`MerchantAliasResolver`)**:
-   - Strips payment gateway prefixes (e.g., `RZP*`, `RAZORPAY*`, `PAYU*`, `CASHFREE*`, `BILLDESK*`) and matches against 42+ seeded Indian merchants (Swiggy, Zomato, Zepto, Blinkit, Amazon, Flipkart, Uber, Ola, IRCTC, Airtel, Jio, etc.) plus custom user aliases.
-   - Applies user-defined categorization rules (`MessageRule`).
-5. **Smart Deduplication, Transfer Pairing & Refund Linking**:
-   - Prevents duplicate logging via 15-minute bucketed `messageHash` checks.
-   - Pairs cross-account self-transfers and credit card bill payments (±15 minutes, matching amount, opposite direction) as `internalTransfer` so they are excluded from spend totals.
-   - Automatically links refunds, reversals, and cashback credits to original debits within 30 days.
-
-### 2. Receipt & UPI Screenshot OCR (Camera, Photos & Share Extension)
-- **In-App Scanning (`ReceiptOCRService`, `AddExpenseSheet`)**: Capture paper receipts with the camera or pick payment screenshots from Photos. Uses `Vision` (`VNRecognizeTextRequest`, `.accurate`, `en-IN`/`en-US`) followed by `FoundationModels` (`AIReceiptExtraction`) or heuristic parsing.
-- **iOS Share Extension (`ShareViewController`)**: Share a payment screenshot or message text directly from any app into **Lay's ET**. OCR and parsing run locally inside the extension, presenting a quick review sheet before queueing JSON payloads into the shared App Group container (`ShareIntakeService`).
-
-### 3. Siri & Apple Shortcuts Automation (`ExpenseAppShortcuts`)
-Exposes four `AppIntents` via `ExpenseAppShortcuts`:
-- **Process Message for Expense (`LogExpenseFromMessageIntent`)**: Connects to an iOS Shortcuts Personal Automation to parse incoming SMS/text messages automatically in the background.
-- **Log Expense (`LogExpenseIntent`)**: Quick manual or voice logging of an INR transaction.
-- **Get Current Month Spend (`GetCurrentMonthSpendIntent`)**: Returns net INR spend since the 1st of the month with a custom SwiftUI snippet (`CurrentMonthSpendSnippetView`).
-- **Ask About Spending (`AskExpenseIntent`)**: Query your spending history using natural language via Siri or Shortcuts.
-
-### 4. On-Device AI Financial Insights & Charts (`InsightsView`, `ExpenseInsightsService`)
-- **Ask Apple Intelligence (Local)**: Uses `FoundationModels` tool calling with three local data tools:
-  - `fetch_transactions` (`FetchTransactionsTool`)
-  - `aggregate_spend` (`AggregateSpendTool`)
-  - `budget_and_milestone_status` (`BudgetStatusTool`)
-  - Automatically falls back to deterministic summaries (`buildSpendingSummary`) when Apple Intelligence is unavailable.
-- **Interactive Analytics**: Built with Swift Charts — Category Donut breakdown, Daily Spend Trend bar chart, Category Budget progress bars, and Top Merchants.
-
-### 5. Cards, Bank Accounts, Billing Cycles & Spend Milestones
-- **`AccountAlias` & `AccountKeyNormalizer`**: Groups transactions by normalized card/account keys (e.g., `XX1359`, `XX4821`) or UPI VPA, and infers bank/issuer names (HDFC, ICICI, SBI, Axis, Kotak, Amex, etc.).
-- **Custom Nicknames & Statement Cycles (`AccountViews`)**: Name detected cards/accounts, configure custom statement billing cycle start days (`1–28`), and track **Monthly**, **Quarterly**, or **Annual** spend milestones (for credit card fee waivers and reward tiers).
-
-### 6. Needs Approval Queue & Decision Funnel Tester
-- **Approval Queue (`ApprovalQueueView`)**: Low-confidence parses are held in `pendingApproval` so they don't skew your monthly totals. Approve with one tap, optionally save a categorization rule (`RuleEngine.suggestDraft`), or mark as *Not a Txn* to delete and auto-create an ignore rule.
-- **Message Tester (`MessageTesterView`)**: Dry-run any sample or custom SMS through all funnel stages before saving.
-
-### 7. Home Screen Widgets (`ExpenseWidgetsBundle`)
-Powered by `WidgetSnapshotStore` over the shared App Group:
-- **Monthly Spend (`MonthlySpendSmallWidget`)**: Current month net INR spend, budget progress bar, and transaction count.
-- **Top Categories (`MonthlyCategoriesMediumWidget`)**: Monthly spend alongside the top 4 spending categories.
-- **Quick Scan (`ScanReceiptWidget`)**: Lock/Home Screen shortcut deep-linking directly to `laysexpensetracker://scan-receipt`.
-
-### 8. Zero-Dependency CSV & Excel (`.xlsx`) Export (`ExpenseExporterService`)
-- Exports filtered transactions (current month, specific month, or custom date range, with toggles for pending items and internal transfers) to:
-  - **Excel Workbook (`.xlsx`)**: Pure-Swift OpenXML generator (`StoredZipBuilder`) producing two worksheets — `Transactions` and `Category Summary`.
-  - **CSV (`.csv`)**: UTF-8 with Excel BOM header.
+Built specifically for how India actually pays — **UPI, RuPay-on-UPI, credit & debit cards, bank SMS alerts, refunds, and IPO mandates** — everything runs locally on your iPhone. **No sign-ups, no cloud sync, no subscriptions, and no one mining your financial history.**
 
 ---
 
-## Architecture & Project Structure
+## Why Use TT on Your iPhone
 
-```text
-Expense-Tracker/
-├── Expense-Tracker.xcodeproj/
-├── MyApp.entitlements                     # App Group: group.com.laypatel.expense-tracker
-├── MyApp-Info.plist                       # URL scheme: laysexpensetracker, icons
-├── ExpenseWidgetsExtension.entitlements
-├── ShareExtension/
-│   ├── Info.plist
-│   ├── ShareExtension.entitlements
-│   └── ShareViewController.swift          # Share sheet UI + Vision OCR + App Group queue writer
-├── ExpenseWidgets/
-│   ├── Info.plist
-│   ├── ExpenseWidgetData.swift            # Shared widget snapshot reader & TimelineProvider
-│   ├── ExpenseWidgetsBundle.swift
-│   └── ExpenseWidgets.swift               # Small, Medium, and Quick Scan widgets
-├── ExpenseTrackerTests/
-│   └── ExpenseTrackerTests.swift          # Swift Testing suite (math, cycles, OCR, export, etc.)
-└── Expense Tracker/
-    ├── MyApp.swift                        # @main entry point & SwiftData ModelContainer
-    ├── ContentView.swift                  # 4-tab layout, deep links, share intake drain
-    ├── Models/
-    │   ├── Expense.swift                  # Core @Model, TransactionKind, PaymentMethod, Confidence
-    │   ├── ExpenseCategory.swift          # Categories, SF Symbols, hex colors, 10 default INR seeds
-    │   ├── MerchantAlias.swift            # Merchant/VPA normalization + 42 Indian merchant seeds
-    │   ├── AccountAlias.swift             # Card/account aliases, billing cycles, milestone targets
-    │   └── MessageRule.swift              # Ignore & auto-categorize rules
-    ├── Services/
-    │   ├── PersistenceController.swift    # App Group SwiftData store, legacy migration, seeding
-    │   ├── MessagePreFilter.swift         # Fast pre-filter for OTPs/promos/non-INR texts
-    │   ├── ExpenseParserService.swift     # FoundationModels parser + MessageIngestionCoordinator
-    │   ├── RuleEngine.swift               # Rule matching, draft generation, retroactive apply
-    │   ├── ReceiptOCRService.swift        # Vision text recognition + AI/heuristic receipt parsing
-    │   ├── ExpenseInsightsService.swift   # FoundationModels tool-calling Q&A assistant
-    │   ├── SpendingQueryService.swift     # Exact Decimal SpendingMath, billing cycles, milestones
-    │   ├── ShareIntakeService.swift       # Drains pending-share-intakes JSON files into SwiftData
-    │   ├── ExpenseExporterService.swift   # Pure-Swift CSV & two-sheet OpenXML XLSX exporter
-    │   ├── WidgetSnapshotStore.swift      # Writes widget-spend-snapshot.json to App Group
-    │   └── INRFormatter.swift             # en_IN locale ₹ formatting
-    ├── Intents/
-    │   ├── ExpenseAppShortcuts.swift      # AppShortcutsProvider registration
-    │   ├── LogExpenseFromMessageIntent.swift
-    │   ├── LogExpenseIntent.swift
-    │   ├── AskExpenseIntent.swift
-    │   └── GetCurrentMonthSpendIntent.swift
-    └── Views/
-        ├── OverviewView.swift
-        ├── TransactionsView.swift
-        ├── ApprovalQueueView.swift
-        ├── InsightsView.swift
-        ├── SettingsView.swift
-        ├── AddExpenseSheet.swift
-        ├── ExpenseDetailSheet.swift
-        ├── AccountViews.swift
-        ├── CategoriesManagerView.swift
-        ├── MerchantAliasesManagerView.swift
-        ├── RulesManagerView.swift
-        ├── RuleEditorSheet.swift
-        ├── MessageTesterView.swift
-        ├── ExportDataSheet.swift
-        └── SharedComponents.swift
-```
+### 1. Set It Once, Log Every Rupee Automatically
+Spend two minutes setting up an Apple Shortcuts automation and stop opening an app after every payment:
+- **Zero-Effort SMS Parsing**: Whenever a bank or card alert hits your phone, TT pulls out the **₹ amount, merchant, payment mode, category, and card/account** in the background.
+- **Spam & OTPs Stay Out**: Personal chats, OTPs, and bank loan/promo spam are dropped immediately in memory and never touch storage.
+- **No Inflated Spend Totals**: Self-transfers between your own accounts and credit card bill payments are automatically marked as internal transfers so your monthly spend stays accurate.
+- **Refunds Net Out Automatically**: Cashbacks, reversals, and refunds are netted against what you spent instead of messing up your numbers.
+
+### 2. Log Any Way You Want in Seconds
+- **Hands-Free Shortcuts**: Incoming bank SMS alerts log themselves silently.
+- **Paste Any Message**: Copy an SMS or UPI alert and drop it straight into **Add Expense**.
+- **Share from Anywhere**: Select a payment text in Messages, Mail, or WhatsApp and hit **Share → TT** to log it without switching apps.
+- **Quick Manual Entry & Siri**: Add cash spends in two taps or say, *"Log an expense in TT."*
+
+### 3. Built for Indian UPI, Cards & Messy Gateway Text
+- Native **₹ (INR)** formatting (`en_IN`) across every screen, widget, and spreadsheet export.
+- Recognizes UPI handles, **GPay, PhonePe, Paytm, CRED, BHIM**, and strips out noisy payment gateway prefixes (`RZP*`, `PAYU*`, `CASHFREE*`, `BILLDESK*`).
+- Ships ready with **10 categories** (*Food & Dining, Groceries, Transport & Fuel, Bills & Recharge, Shopping, Subscriptions, Health & Pharmacy, Entertainment, Travel, Transfer & Other*) and **40+ Indian merchants** (Swiggy, Zomato, Zepto, Blinkit, Amazon, Flipkart, Uber, Ola, IRCTC, Jio, Airtel, and more).
+- Customize categories, monthly budgets, merchant aliases, and auto-categorization rules however you want.
+
+### 4. Ambiguous Alerts Never Corrupt Your Numbers
+If a message looks questionable, TT holds it in **Needs Approval** instead of blindly adding it:
+- **Approve** in one tap (and save a rule so similar alerts auto-log next time).
+- **Mark as "Not a Txn"** to drop it and train the filter to ignore similar texts going forward.
+
+### 5. Track Cards, Actual Billing Cycles & Fee-Waiver Milestones
+- **Readable Card & Account Names**: Map cryptic digits like `XX1359` to *"HDFC Millennia"* or *"ICICI Savings"*.
+- **Real Statement Cycles**: Track each credit card by its actual billing cycle (e.g., 15th to 14th) rather than just calendar months.
+- **Milestone Progress**: Set **Monthly, Quarterly, or Annual** spend targets per card so you always know how close you are to fee waivers and reward tiers.
+
+### 6. Keep IPO & UPI Money Blocks Separate
+IPO applications and UPI mandates lock money in your account before it's actually spent. Track active **Blocked Funds** separately from monthly expenses until they're **Unblocked** or **Allotted & Deducted**.
+
+### 7. Instant Answers & Visual Breakdowns — Offline
+- **Charts That Make Sense**: Category breakdowns, daily spend trends, top merchants, and budget progress bars for any month.
+- **Ask Your Data Anything**: Ask *"How much did I spend on groceries this month?"* or *"Which card is closest to its milestone?"* — answered locally using **on-device Apple Intelligence** (with fast deterministic fallbacks on every iPhone).
+
+### 8. Home Screen Widgets & Siri Shortcuts
+- **Monthly Spend Widget (Small)**: Glance at your net ₹ spend since the 1st of the month without opening the app.
+- **Spend & Top Categories Widget (Medium)**: See your monthly total alongside your top 4 spending categories.
+- **Voice Queries**: Ask Siri *"How much have I spent in TT?"* or *"Check my budget in TT"* anytime.
+
+### 9. Take Your Data Out Anytime (`.xlsx` & `.csv`)
+Your data isn't trapped in the app. Export the current month, any past month, or a custom date range as:
+- **Excel Workbook (`.xlsx`)** with two clean sheets: **Transactions** and **Category Summary**.
+- **CSV (`.csv`)** ready for Excel, Numbers, or Google Sheets.
 
 ---
 
-## Targets & Configuration
+## Screenshots
 
-| Target | Bundle Identifier | Purpose |
-| :--- | :--- | :--- |
-| `MyApp` | `com.laypatel.expense-tracker` | Main iOS SwiftUI app (`Lay's ET`) |
-| `ExpenseWidgetsExtension` | `com.laypatel.expense-tracker.ExpenseWidgets` | Home Screen / Lock Screen widgets |
-| `ShareExtension` | `com.laypatel.expense-tracker.ShareExtension` | Share Sheet image/text intake |
-| `ExpenseTrackerTests` | `com.laypatel.expense-tracker.ExpenseTrackerTests` | Unit tests using Swift `Testing` |
+> Note: Sample placeholder data is shown in the preview screens below.
 
-### Requirements & Capabilities
-- **Platform**: iOS (`IPHONEOS_DEPLOYMENT_TARGET = 27.0`), Swift 5
-- **Frameworks**: SwiftUI, SwiftData, Charts, Vision, AppIntents, WidgetKit, PhotosUI, FoundationModels
-- **App Group**: `group.com.laypatel.expense-tracker` (must be enabled across `MyApp`, `ExpenseWidgetsExtension`, and `ShareExtension` for shared SwiftData storage, `UserDefaults`, widget snapshots, and Share Extension intake)
-- **URL Scheme**: `laysexpensetracker`
-  - `laysexpensetracker://scan-receipt` — Opens the receipt scanner
-  - `laysexpensetracker://import-share` — Drains pending Share Extension items and switches to Transactions
-- **Permissions**: Camera (`NSCameraUsageDescription`) for scanning paper receipts locally on-device.
+<p align="center">
+  <img src="Images/Overview.PNG" alt="Overview Screen" width="220" />
+  <img src="Images/Transactions.PNG" alt="Transactions Screen" width="220" />
+  <img src="Images/Insight.PNG" alt="Insights Screen" width="220" />
+</p>
+<p align="center">
+  <img src="Images/Settings-1.PNG" alt="Settings and Automation Screen" width="220" />
+  <img src="Images/Settings-2.PNG" alt="Customization and Rules Screen" width="220" />
+  <img src="Images/Categories&Budget.PNG" alt="Categories and Budgets Screen" width="220" />
+  <img src="Images/widgets.PNG" alt="Home Screen Widgets" width="220" />
+</p>
 
 ---
 
-## Getting Started
+## 2-Minute Shortcuts Setup (Automatic SMS Logging)
 
-1. Open `Expense-Tracker.xcodeproj` in Xcode.
-2. Select your Apple Developer **Signing Team** on `MyApp`, `ExpenseWidgetsExtension`, `ShareExtension`, and `ExpenseTrackerTests`.
-3. Ensure the **App Group** (`group.com.laypatel.expense-tracker`) matches your provisioning profile (update `AppGroupDefaults`, `WidgetSnapshotStore`, `WidgetSnapshotReader`, and `ShareIntakeQueue` if you rename the group identifier).
-4. Build and run the `MyApp` scheme on a simulator or physical iPhone (Apple Intelligence features run on-device when `SystemLanguageModel.default.isAvailable`; all other devices automatically use the local deterministic/heuristic parser).
+Once **TT** is on your iPhone, wire up Apple's built-in **Shortcuts** automation once and forget about it:
 
-### Setting Up Automatic SMS Tracking (iPhone Shortcuts)
-1. Open the **Shortcuts** app on your iPhone → **Automation** tab → tap **+**.
-2. Choose **Message**.
-3. Leave **Sender** empty, type a single space (`" "`) in **Message Contains**, and select **Run Immediately** (disable *Notify When Run*).
-4. Tap **Next** → **New Blank Automation** → **Add Action** → search **Lay's ET** → select **Process Message for Expense**.
-5. Map **Message Text** to `Shortcut Input (Content)` and **Sender** to `Shortcut Input (Sender)`.
+1. Open **Shortcuts** on your iPhone → tap the **Automation** tab → tap **+**.
+2. Pick **Message**.
+3. Leave **Sender** blank, put a single space (`" "`) in **Message Contains**, pick **Run Immediately**, and turn off *Notify When Run*.
+4. Tap **Next** → **New Blank Automation** → **Add Action** → search **TT** → choose **Process Message for Expense**.
+5. Set **Message Text** to `Shortcut Input (Content)` and **Sender** to `Shortcut Input (Sender)`.
 
-> Non-transaction messages (personal chats, OTPs, promotional texts) are silently discarded in memory and never persisted.
+> **Privacy Guarantee:** Personal messages, OTPs, and promotional texts are filtered out immediately in memory and never stored.
 
 ---
 
-## Running Tests
+## Your Data Stays Yours
 
-Run the `ExpenseTrackerTests` suite in Xcode (`⌘U`) or via `xcodebuild test`. The test suite (`ExpenseTrackerTests.swift`) verifies:
-- Indian Rupee (`en_IN`) formatting (`INRFormatter`)
-- Exact `Decimal` net spend calculation (`SpendingMath`), refund netting, pending exclusion, and internal transfer exclusion
-- Billing cycle windows (including short-month day clamping like Feb 28/29) and quarterly/annual milestone windows
-- UPI VPA extraction, gateway prefix stripping, and merchant alias precedence
-- Cross-account internal transfer deduplication and 30-day refund linking (`MessageIngestionCoordinator.reconcileLinks`)
-- Heuristic receipt OCR fallback parsing (`ReceiptOCRService`)
-- UTF-8 BOM CSV and valid OpenXML `.xlsx` archive generation (`ExpenseExporterService`)
-- Idempotent default category and merchant alias seeding (`PersistenceController`)
+- **100% On-Device**: Parsing, AI queries, charts, widgets, and Excel/CSV exports all run locally on your iPhone.
+- **Zero Network Calls**: No servers, no analytics SDKs, no telemetry, and no account required.
+- **Minimal Storage**: Only actual financial transactions (and aggregate counters like *Messages Checked* and *Transactions Logged*) are saved.
 
 ---
 
-## Privacy
+<details>
+<summary><strong>Building from Source (Xcode)</strong></summary>
 
-- **Zero Network Calls**: Message classification, Vision OCR, Apple Intelligence (`FoundationModels`) queries, and `.xlsx`/`.csv` exports run entirely on-device.
-- **No Raw Message Leakage**: Non-transaction texts rejected by the pre-filter or AI triage are discarded immediately without saving; `AutomationStats` only stores aggregate counters (`totalChecked`, `totalLogged`, `totalIgnored`, `lastOutcome`).
+1. Open `The-tracker.xcodeproj` in Xcode.
+2. Select your Apple Developer **Signing Team** for `The-tracker`, `The-trackerWidgetsExtension`, `ShareExtension`, and `The-trackerTests`.
+3. Confirm the **App Group** (`group.com.the-tracker.app`) matches your provisioning profile.
+4. Build and run the `The-tracker` scheme on your iPhone or Simulator (`⌘R`). Run unit tests with `⌘U`.
+
+</details>

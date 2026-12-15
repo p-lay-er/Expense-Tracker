@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PROJECT: Expense-Tracker.xcodeproj
-  SCHEME: MyApp
+  PROJECT: The-tracker.xcodeproj
+  SCHEME: The-tracker
 
 jobs:
   build-and-test:

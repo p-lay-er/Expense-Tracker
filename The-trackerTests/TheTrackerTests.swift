@@ -1,10 +1,10 @@
 import Foundation
 import SwiftData
 import Testing
-@testable import MyApp
+@testable import The_tracker
 
 @MainActor
-struct ExpenseTrackerTests {
+struct TheTrackerTests {
 
     @Test func inrFormattingAndSignedAmounts() {
         let formatted = INRFormatter.format(123456)

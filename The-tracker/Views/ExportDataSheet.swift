@@ -54,7 +54,7 @@ struct ExportDataSheet: View {
             includePending: includePending,
             includeInternalTransfers: includeInternalTransfers,
             format: format,
-            fileLabel: "Expense_Tracker_\(range.label.replacingOccurrences(of: " ", with: "_"))"
+            fileLabel: "The-tracker_\(range.label.replacingOccurrences(of: " ", with: "_"))"
         )
     }
 

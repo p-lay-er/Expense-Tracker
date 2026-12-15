@@ -92,7 +92,7 @@ struct ContentView: View {
     }
 
     private func handleDeepLink(_ url: URL) {
-        guard url.scheme?.lowercased() == "laysexpensetracker" else { return }
+        guard url.scheme?.lowercased() == "thetracker" else { return }
         let host = (url.host ?? "").lowercased()
 
         switch host {

@@ -10,7 +10,7 @@
 		93B8388730D0737E00E3145C /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 93B8387D30D0737E00E3145C /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		93B91B3630CD835600FE3288 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 93B91B3530CD835600FE3288 /* WidgetKit.framework */; };
 		93B91B3830CD835600FE3288 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 93B91B3730CD835600FE3288 /* SwiftUI.framework */; };
-		93B91B4330CD835700FE3288 /* ExpenseWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 93B91B3330CD835600FE3288 /* ExpenseWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		93B91B4330CD835700FE3288 /* The-trackerWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 93B91B3330CD835600FE3288 /* The-trackerWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,14 +26,14 @@
 			containerPortal = 000000000000000000000000 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 000000000000000100000000;
-			remoteInfo = MyApp;
+			remoteInfo = "The-tracker";
 		};
 		93B91B4130CD835700FE3288 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 000000000000000000000000 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 93B91B3230CD835600FE3288;
-			remoteInfo = ExpenseWidgetsExtension;
+			remoteInfo = "The-trackerWidgetsExtension";
 		};
 /* End PBXContainerItemProxy section */
 
@@ -44,22 +44,22 @@
 			dstSubfolder = PlugIns;
 			files = (
 				93B8388730D0737E00E3145C /* ShareExtension.appex in Embed Foundation Extensions */,
-				93B91B4330CD835700FE3288 /* ExpenseWidgetsExtension.appex in Embed Foundation Extensions */,
+				93B91B4330CD835700FE3288 /* The-trackerWidgetsExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		000000000000000000000120 /* MyApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000120 /* The-tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "The-tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		93B8387D30D0737E00E3145C /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		93B8389030D0737E00E3145C /* ExpenseTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ExpenseTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		93B91B3330CD835600FE3288 /* ExpenseWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ExpenseWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		93B8389030D0737E00E3145C /* The-trackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "The-trackerTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		93B91B3330CD835600FE3288 /* The-trackerWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "The-trackerWidgetsExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		93B91B3530CD835600FE3288 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
 		93B91B3730CD835600FE3288 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
-		93B91B4930CD836300FE3288 /* MyApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MyApp.entitlements; sourceTree = "<group>"; };
-		93B91B4A30CD836400FE3288 /* ExpenseWidgetsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ExpenseWidgetsExtension.entitlements; sourceTree = "<group>"; };
-		93B91B4F30CD84B900FE3288 /* MyApp-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "MyApp-Info.plist"; sourceTree = "<group>"; };
+		93B91B4930CD836300FE3288 /* The-tracker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "The-tracker.entitlements"; sourceTree = "<group>"; };
+		93B91B4A30CD836400FE3288 /* The-trackerWidgetsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "The-trackerWidgetsExtension.entitlements"; sourceTree = "<group>"; };
+		93B91B4F30CD84B900FE3288 /* The-tracker-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "The-tracker-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -70,19 +70,19 @@
 			);
 			target = 93B8387C30D0737E00E3145C /* ShareExtension */;
 		};
-		93B91B4430CD835700FE3288 /* Exceptions for "ExpenseWidgets" folder in "ExpenseWidgetsExtension" target */ = {
+		93B91B4430CD835700FE3288 /* Exceptions for "The-trackerWidgets" folder in "The-trackerWidgetsExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 93B91B3230CD835600FE3288 /* ExpenseWidgetsExtension */;
+			target = 93B91B3230CD835600FE3288 /* The-trackerWidgetsExtension */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		000000000000000000000010 /* Expense Tracker */ = {
+		000000000000000000000010 /* The-tracker */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "Expense Tracker";
+			path = "The-tracker";
 			sourceTree = "<group>";
 		};
 		93B8387E30D0737E00E3145C /* ShareExtension */ = {
@@ -93,17 +93,17 @@
 			path = ShareExtension;
 			sourceTree = "<group>";
 		};
-		93B8389130D0737E00E3145C /* ExpenseTrackerTests */ = {
+		93B8389130D0737E00E3145C /* The-trackerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ExpenseTrackerTests;
+			path = "The-trackerTests";
 			sourceTree = "<group>";
 		};
-		93B91B3930CD835600FE3288 /* ExpenseWidgets */ = {
+		93B91B3930CD835600FE3288 /* The-trackerWidgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				93B91B4430CD835700FE3288 /* Exceptions for "ExpenseWidgets" folder in "ExpenseWidgetsExtension" target */,
+				93B91B4430CD835700FE3288 /* Exceptions for "The-trackerWidgets" folder in "The-trackerWidgetsExtension" target */,
 			);
-			path = ExpenseWidgets;
+			path = "The-trackerWidgets";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -137,13 +137,13 @@
 		000000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				93B91B4F30CD84B900FE3288 /* MyApp-Info.plist */,
-				93B91B4A30CD836400FE3288 /* ExpenseWidgetsExtension.entitlements */,
-				93B91B4930CD836300FE3288 /* MyApp.entitlements */,
-				000000000000000000000010 /* Expense Tracker */,
-				93B91B3930CD835600FE3288 /* ExpenseWidgets */,
+				93B91B4F30CD84B900FE3288 /* The-tracker-Info.plist */,
+				93B91B4A30CD836400FE3288 /* The-trackerWidgetsExtension.entitlements */,
+				93B91B4930CD836300FE3288 /* The-tracker.entitlements */,
+				000000000000000000000010 /* The-tracker */,
+				93B91B3930CD835600FE3288 /* The-trackerWidgets */,
 				93B8387E30D0737E00E3145C /* ShareExtension */,
-				93B8389130D0737E00E3145C /* ExpenseTrackerTests */,
+				93B8389130D0737E00E3145C /* The-trackerTests */,
 				93B91B3430CD835600FE3288 /* Frameworks */,
 				000000000000000000000020 /* Products */,
 			);
@@ -152,10 +152,10 @@
 		000000000000000000000020 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000120 /* MyApp.app */,
-				93B91B3330CD835600FE3288 /* ExpenseWidgetsExtension.appex */,
+				000000000000000000000120 /* The-tracker.app */,
+				93B91B3330CD835600FE3288 /* The-trackerWidgetsExtension.appex */,
 				93B8387D30D0737E00E3145C /* ShareExtension.appex */,
-				93B8389030D0737E00E3145C /* ExpenseTrackerTests.xctest */,
+				93B8389030D0737E00E3145C /* The-trackerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -172,9 +172,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		000000000000000100000000 /* MyApp */ = {
+		000000000000000100000000 /* The-tracker */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 000000000000000110000000 /* Build configuration list for PBXNativeTarget "MyApp" */;
+			buildConfigurationList = 000000000000000110000000 /* Build configuration list for PBXNativeTarget "The-tracker" */;
 			buildPhases = (
 				000000000000000120000000 /* Sources */,
 				000000000000000130000000 /* Frameworks */,
@@ -188,11 +188,11 @@
 				93B8388630D0737E00E3145C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				000000000000000000000010 /* Expense Tracker */,
+				000000000000000000000010 /* The-tracker */,
 			);
-			name = MyApp;
-			productName = MyApp;
-			productReference = 000000000000000000000120 /* MyApp.app */;
+			name = "The-tracker";
+			productName = "The-tracker";
+			productReference = 000000000000000000000120 /* The-tracker.app */;
 			productType = "com.apple.product-type.application";
 		};
 		93B8387C30D0737E00E3145C /* ShareExtension */ = {
@@ -213,9 +213,9 @@
 			productReference = 93B8387D30D0737E00E3145C /* ShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		93B8388F30D0737E00E3145C /* ExpenseTrackerTests */ = {
+		93B8388F30D0737E00E3145C /* The-trackerTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 93B8389630D0737E00E3145C /* Build configuration list for PBXNativeTarget "ExpenseTrackerTests" */;
+			buildConfigurationList = 93B8389630D0737E00E3145C /* Build configuration list for PBXNativeTarget "The-trackerTests" */;
 			buildPhases = (
 				93B8388C30D0737E00E3145C /* Sources */,
 				93B8388D30D0737E00E3145C /* Frameworks */,
@@ -227,16 +227,16 @@
 				93B8389530D0737E00E3145C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				93B8389130D0737E00E3145C /* ExpenseTrackerTests */,
+				93B8389130D0737E00E3145C /* The-trackerTests */,
 			);
-			name = ExpenseTrackerTests;
-			productName = ExpenseTrackerTests;
-			productReference = 93B8389030D0737E00E3145C /* ExpenseTrackerTests.xctest */;
+			name = "The-trackerTests";
+			productName = "The-trackerTests";
+			productReference = 93B8389030D0737E00E3145C /* The-trackerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		93B91B3230CD835600FE3288 /* ExpenseWidgetsExtension */ = {
+		93B91B3230CD835600FE3288 /* The-trackerWidgetsExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 93B91B4530CD835700FE3288 /* Build configuration list for PBXNativeTarget "ExpenseWidgetsExtension" */;
+			buildConfigurationList = 93B91B4530CD835700FE3288 /* Build configuration list for PBXNativeTarget "The-trackerWidgetsExtension" */;
 			buildPhases = (
 				93B91B2F30CD835600FE3288 /* Sources */,
 				93B91B3030CD835600FE3288 /* Frameworks */,
@@ -245,11 +245,11 @@
 			buildRules = (
 			);
 			fileSystemSynchronizedGroups = (
-				93B91B3930CD835600FE3288 /* ExpenseWidgets */,
+				93B91B3930CD835600FE3288 /* The-trackerWidgets */,
 			);
-			name = ExpenseWidgetsExtension;
-			productName = ExpenseWidgetsExtension;
-			productReference = 93B91B3330CD835600FE3288 /* ExpenseWidgetsExtension.appex */;
+			name = "The-trackerWidgetsExtension";
+			productName = "The-trackerWidgetsExtension";
+			productReference = 93B91B3330CD835600FE3288 /* The-trackerWidgetsExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -277,7 +277,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 000000000000000010000000 /* Build configuration list for PBXProject "Expense-Tracker" */;
+			buildConfigurationList = 000000000000000010000000 /* Build configuration list for PBXProject "The-tracker" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -291,10 +291,10 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				000000000000000100000000 /* MyApp */,
-				93B91B3230CD835600FE3288 /* ExpenseWidgetsExtension */,
+				000000000000000100000000 /* The-tracker */,
+				93B91B3230CD835600FE3288 /* The-trackerWidgetsExtension */,
 				93B8387C30D0737E00E3145C /* ShareExtension */,
-				93B8388F30D0737E00E3145C /* ExpenseTrackerTests */,
+				93B8388F30D0737E00E3145C /* The-trackerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -353,18 +353,18 @@
 		};
 		93B8389530D0737E00E3145C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 000000000000000100000000 /* MyApp */;
+			target = 000000000000000100000000 /* The-tracker */;
 			targetProxy = 93B8389430D0737E00E3145C /* PBXContainerItemProxy */;
 		};
 		93B91B4230CD835700FE3288 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 93B91B3230CD835600FE3288 /* ExpenseWidgetsExtension */;
+			target = 93B91B3230CD835600FE3288 /* The-trackerWidgetsExtension */;
 			targetProxy = 93B91B4130CD835700FE3288 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		000000000000000011000000 /* Debug configuration for PBXProject "Expense-Tracker" */ = {
+		000000000000000011000000 /* Debug configuration for PBXProject "The-tracker" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -434,7 +434,7 @@
 			};
 			name = Debug;
 		};
-		000000000000000012000000 /* Release configuration for PBXProject "Expense-Tracker" */ = {
+		000000000000000012000000 /* Release configuration for PBXProject "The-tracker" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -496,20 +496,20 @@
 			};
 			name = Release;
 		};
-		000000000000000111000000 /* Debug configuration for PBXNativeTarget "MyApp" */ = {
+		000000000000000111000000 /* Debug configuration for PBXNativeTarget "The-tracker" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CODE_SIGN_ENTITLEMENTS = MyApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "The-tracker.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PG4L5F8X69;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MyApp-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Lay's ET";
+				INFOPLIST_FILE = "The-tracker-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TT;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo of a paper receipt to extract INR expense details locally on-device.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -526,8 +526,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app";
+				PRODUCT_NAME = "The-tracker";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -542,21 +542,21 @@
 			};
 			name = Debug;
 		};
-		000000000000000112000000 /* Release configuration for PBXNativeTarget "MyApp" */ = {
+		000000000000000112000000 /* Release configuration for PBXNativeTarget "The-tracker" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=iphoneos*]" = /Users/laypatel/Downloads/IMG_3824.jpg;
+				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=iphoneos*]" = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CODE_SIGN_ENTITLEMENTS = MyApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "The-tracker.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PG4L5F8X69;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "MyApp-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Lay's ET";
+				INFOPLIST_FILE = "The-tracker-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TT;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo of a paper receipt to extract INR expense details locally on-device.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -573,8 +573,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app";
+				PRODUCT_NAME = "The-tracker";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -598,7 +598,7 @@
 				DEVELOPMENT_TEAM = PG4L5F8X69;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Expense Tracker";
+				INFOPLIST_KEY_CFBundleDisplayName = TT;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -607,7 +607,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker.ShareExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app.ShareExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = iphoneos;
@@ -630,7 +630,7 @@
 				DEVELOPMENT_TEAM = PG4L5F8X69;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Expense Tracker";
+				INFOPLIST_KEY_CFBundleDisplayName = TT;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -639,7 +639,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker.ShareExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app.ShareExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = iphoneos;
@@ -654,7 +654,7 @@
 			};
 			name = Release;
 		};
-		93B8389730D0737E00E3145C /* Debug configuration for PBXNativeTarget "ExpenseTrackerTests" */ = {
+		93B8389730D0737E00E3145C /* Debug configuration for PBXNativeTarget "The-trackerTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -664,7 +664,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker.ExpenseTrackerTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app.Tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -673,11 +673,11 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyApp";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The-tracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/The-tracker";
 			};
 			name = Debug;
 		};
-		93B8389830D0737E00E3145C /* Release configuration for PBXNativeTarget "ExpenseTrackerTests" */ = {
+		93B8389830D0737E00E3145C /* Release configuration for PBXNativeTarget "The-trackerTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -687,7 +687,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker.ExpenseTrackerTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app.Tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -696,24 +696,24 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyApp";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The-tracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/The-tracker";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		93B91B4630CD835700FE3288 /* Debug configuration for PBXNativeTarget "ExpenseWidgetsExtension" */ = {
+		93B91B4630CD835700FE3288 /* Debug configuration for PBXNativeTarget "The-trackerWidgetsExtension" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
-				CODE_SIGN_ENTITLEMENTS = ExpenseWidgetsExtension.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "The-trackerWidgetsExtension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PG4L5F8X69;
 				ENABLE_APP_SANDBOX = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = ExpenseWidgets/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = ExpenseWidgets;
+				INFOPLIST_FILE = "The-trackerWidgets/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TTWidgets;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -728,7 +728,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker.ExpenseWidgets";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app.Widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -744,19 +744,19 @@
 			};
 			name = Debug;
 		};
-		93B91B4730CD835700FE3288 /* Release configuration for PBXNativeTarget "ExpenseWidgetsExtension" */ = {
+		93B91B4730CD835700FE3288 /* Release configuration for PBXNativeTarget "The-trackerWidgetsExtension" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
-				CODE_SIGN_ENTITLEMENTS = ExpenseWidgetsExtension.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "The-trackerWidgetsExtension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PG4L5F8X69;
 				ENABLE_APP_SANDBOX = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = ExpenseWidgets/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = ExpenseWidgets;
+				INFOPLIST_FILE = "The-trackerWidgets/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TTWidgets;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -771,7 +771,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.laypatel.expense-tracker.ExpenseWidgets";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.the-tracker.app.Widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -790,19 +790,19 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		000000000000000010000000 /* Build configuration list for PBXProject "Expense-Tracker" */ = {
+		000000000000000010000000 /* Build configuration list for PBXProject "The-tracker" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				000000000000000011000000 /* Debug configuration for PBXProject "Expense-Tracker" */,
-				000000000000000012000000 /* Release configuration for PBXProject "Expense-Tracker" */,
+				000000000000000011000000 /* Debug configuration for PBXProject "The-tracker" */,
+				000000000000000012000000 /* Release configuration for PBXProject "The-tracker" */,
 			);
 			defaultConfigurationName = Release;
 		};
-		000000000000000110000000 /* Build configuration list for PBXNativeTarget "MyApp" */ = {
+		000000000000000110000000 /* Build configuration list for PBXNativeTarget "The-tracker" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				000000000000000111000000 /* Debug configuration for PBXNativeTarget "MyApp" */,
-				000000000000000112000000 /* Release configuration for PBXNativeTarget "MyApp" */,
+				000000000000000111000000 /* Debug configuration for PBXNativeTarget "The-tracker" */,
+				000000000000000112000000 /* Release configuration for PBXNativeTarget "The-tracker" */,
 			);
 			defaultConfigurationName = Release;
 		};
@@ -814,19 +814,19 @@
 			);
 			defaultConfigurationName = Release;
 		};
-		93B8389630D0737E00E3145C /* Build configuration list for PBXNativeTarget "ExpenseTrackerTests" */ = {
+		93B8389630D0737E00E3145C /* Build configuration list for PBXNativeTarget "The-trackerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				93B8389730D0737E00E3145C /* Debug configuration for PBXNativeTarget "ExpenseTrackerTests" */,
-				93B8389830D0737E00E3145C /* Release configuration for PBXNativeTarget "ExpenseTrackerTests" */,
+				93B8389730D0737E00E3145C /* Debug configuration for PBXNativeTarget "The-trackerTests" */,
+				93B8389830D0737E00E3145C /* Release configuration for PBXNativeTarget "The-trackerTests" */,
 			);
 			defaultConfigurationName = Release;
 		};
-		93B91B4530CD835700FE3288 /* Build configuration list for PBXNativeTarget "ExpenseWidgetsExtension" */ = {
+		93B91B4530CD835700FE3288 /* Build configuration list for PBXNativeTarget "The-trackerWidgetsExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				93B91B4630CD835700FE3288 /* Debug configuration for PBXNativeTarget "ExpenseWidgetsExtension" */,
-				93B91B4730CD835700FE3288 /* Release configuration for PBXNativeTarget "ExpenseWidgetsExtension" */,
+				93B91B4630CD835700FE3288 /* Debug configuration for PBXNativeTarget "The-trackerWidgetsExtension" */,
+				93B91B4730CD835700FE3288 /* Release configuration for PBXNativeTarget "The-trackerWidgetsExtension" */,
 			);
 			defaultConfigurationName = Release;
 		};

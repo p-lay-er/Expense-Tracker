@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 @main
-struct MyApp: App {
+struct TheTrackerApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -10,4 +10,3 @@ struct MyApp: App {
         .modelContainer(PersistenceController.shared.container)
     }
 }
-

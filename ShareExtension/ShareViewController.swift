@@ -98,7 +98,7 @@ final class ShareViewController: UIViewController {
 
     private static func enqueuePendingIntake(_ payload: SharePendingIntakePayload) -> Bool {
         guard let groupRoot = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: "group.com.laypatel.expense-tracker"
+            forSecurityApplicationGroupIdentifier: "group.com.the-tracker.app"
         ) else {
             return false
         }
@@ -292,7 +292,7 @@ private struct ShareIntakeSheetView: View {
                     }
                 }
             }
-            .navigationTitle("Log to Expense Tracker")
+            .navigationTitle("Log to The-tracker")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

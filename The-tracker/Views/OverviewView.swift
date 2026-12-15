@@ -81,7 +81,7 @@ struct OverviewView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .navigationTitle("Lay's Expense Tracker")
+        .navigationTitle("The-tracker")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
