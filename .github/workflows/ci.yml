@@ -24,7 +24,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check Xcode and Simulator runtimes
         run: |
@@ -34,10 +34,11 @@ jobs:
       - name: Select iOS Simulator destination
         id: destination
         run: |
-          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, re, sys
+          SIMCTL_JSON="$(xcrun simctl list devices available -j)"
+          SIM_UDID=$(SIMCTL_JSON="$SIMCTL_JSON" python3 - <<'PY'
+          import json, os, re, sys
 
-          data = json.load(sys.stdin)
+          data = json.loads(os.environ["SIMCTL_JSON"])
           devices = data.get("devices", {})
 
           def runtime_version(key):
@@ -50,13 +51,16 @@ jobs:
           for runtime in sorted(ios_runtimes, key=runtime_version, reverse=True):
               for device in devices[runtime]:
                   if device.get("isAvailable") and "iPhone" in device.get("name", ""):
-                      print(f"Selected {device.get(\"name\")} ({runtime}): {device[\"udid\"]}", file=sys.stderr)
-                      print(device["udid"])
+                      name = device.get("name")
+                      udid = device["udid"]
+                      print(f"Selected {name} ({runtime}): {udid}", file=sys.stderr)
+                      print(udid)
                       sys.exit(0)
 
           print("No available iPhone Simulator found.", file=sys.stderr)
           sys.exit(1)
-          ')
+          PY
+          )
           echo "udid=${SIM_UDID}" >> "$GITHUB_OUTPUT"
 
       - name: Build
@@ -69,6 +73,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: Run Unit Tests
+        id: test
         run: |
           xcodebuild test-without-building \
             -project "$PROJECT" \
@@ -79,8 +84,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: Upload Test Results
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: ${{ runner.temp }}/TestResults.xcresult
